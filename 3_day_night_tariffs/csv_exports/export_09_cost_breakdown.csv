@@ -1,0 +1,39 @@
+﻿Category;Subcategory;Detail;Amount_EUR_Year;Share_Percent
+E-Truck;CAPEX;Slot 0 (BET-414);50000.00;5.72
+E-Truck;OPEX;Slot 0 (BET-414);5000.00;0.57
+E-Truck;GHG quota credit (revenue);Slot 0 (BET-414);-1000.00;-0.11
+E-Truck;Electricity cost (day/night tariff);Slot 0 (BET-414) - proportional share;24440.35;2.80
+E-Truck;CAPEX;Slot 1 (BET-414);50000.00;5.72
+E-Truck;OPEX;Slot 1 (BET-414);5000.00;0.57
+E-Truck;GHG quota credit (revenue);Slot 1 (BET-414);-1000.00;-0.11
+E-Truck;Electricity cost (day/night tariff);Slot 1 (BET-414) - proportional share;24440.35;2.80
+E-Truck;CAPEX;Slot 2 (BET-414);50000.00;5.72
+E-Truck;OPEX;Slot 2 (BET-414);5000.00;0.57
+E-Truck;GHG quota credit (revenue);Slot 2 (BET-414);-1000.00;-0.11
+E-Truck;Electricity cost (day/night tariff);Slot 2 (BET-414) - proportional share;27566.44;3.16
+E-Truck;CAPEX;Slot 3 (BET-414);50000.00;5.72
+E-Truck;OPEX;Slot 3 (BET-414);5000.00;0.57
+E-Truck;GHG quota credit (revenue);Slot 3 (BET-414);-1000.00;-0.11
+E-Truck;Electricity cost (day/night tariff);Slot 3 (BET-414) - proportional share;21030.07;2.41
+E-Truck;CAPEX;Slot 5 (BET-414);50000.00;5.72
+E-Truck;OPEX;Slot 5 (BET-414);5000.00;0.57
+E-Truck;GHG quota credit (revenue);Slot 5 (BET-414);-1000.00;-0.11
+E-Truck;Electricity cost (day/night tariff);Slot 5 (BET-414) - proportional share;22451.02;2.57
+E-Truck;CAPEX;Slot 12 (BET-414);50000.00;5.72
+E-Truck;OPEX;Slot 12 (BET-414);5000.00;0.57
+E-Truck;GHG quota credit (revenue);Slot 12 (BET-414);-1000.00;-0.11
+E-Truck;Electricity cost (day/night tariff);Slot 12 (BET-414) - proportional share;21882.64;2.50
+Diesel;CAPEX;8x diesel truck;192000.00;21.98
+Diesel;OPEX;8x diesel truck;48000.00;5.49
+Diesel;Vehicle tax;8x diesel truck;4448.00;0.51
+Diesel;Fuel;Fuel cost of the diesel tours;90854.40;10.40
+Diesel;Toll;Toll cost of the diesel tours;22630.40;2.59
+Infrastructure;Charger CAPEX;2x DC-50;6000.00;0.69
+Infrastructure;Charger OPEX;2x DC-50;2000.00;0.23
+Infrastructure;Charger CAPEX;1x DC-200;10000.00;1.14
+Infrastructure;Charger OPEX;1x DC-200;1500.00;0.17
+Electricity;Base fee;Annual connection cost;1000.00;0.11
+Electricity;Demand charge;Peak 195.56 kW x 150 EUR/kW;29333.33;3.36
+Electricity;Energy cost (daytime electricity);1055.3 kWh/day x 0.25 EUR/kWh x 260 days;68594.86;7.85
+Electricity;Energy cost (night-rate electricity);1564.4 kWh/day x 0.18 EUR/kWh x 260 days;73216.00;8.38
+Electricity;Savings from night tariff;vs. constant 0.25 EUR/kWh;-28472.89;-3.26
