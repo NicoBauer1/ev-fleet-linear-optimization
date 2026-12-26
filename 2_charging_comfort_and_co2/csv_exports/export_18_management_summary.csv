@@ -1,0 +1,13 @@
+﻿KPI;Value;Unit;Rating
+Total cost per year;898,773;EUR/year;Optimized
+Savings vs. diesel;254,722;EUR/year;Positive
+Savings in percent;22.1;%;Good
+Total number of trucks;14;units;Optimized
+Number of electric trucks;6;units;Electrified
+Number of diesel trucks;8;units;Conventional
+Number of chargers;3;units;Optimized
+Peak grid import;179;kW;Below the grid limit
+CO2 savings per year;175.9;t/year;Very good
+CO2 reduction in percent;29.4;%;Moderate
+Storage payback period;n/a;years;No storage
+Average cost per tour;172.84;EUR/tour;Info

@@ -1,0 +1,36 @@
+﻿Category;Subcategory;Detail;Amount_EUR_Year;Share_Percent
+E-Truck;CAPEX;Slot 0 (BET-414);50000.00;5.56
+E-Truck;OPEX;Slot 0 (BET-414);5000.00;0.56
+E-Truck;GHG quota credit (revenue);Slot 0 (BET-414);-1000.00;-0.11
+E-Truck;Electricity cost (energy price);Slot 0 (BET-414);29347.50;3.27
+E-Truck;CAPEX;Slot 1 (BET-414);50000.00;5.56
+E-Truck;OPEX;Slot 1 (BET-414);5000.00;0.56
+E-Truck;GHG quota credit (revenue);Slot 1 (BET-414);-1000.00;-0.11
+E-Truck;Electricity cost (energy price);Slot 1 (BET-414);29347.50;3.27
+E-Truck;CAPEX;Slot 2 (BET-414);50000.00;5.56
+E-Truck;OPEX;Slot 2 (BET-414);5000.00;0.56
+E-Truck;GHG quota credit (revenue);Slot 2 (BET-414);-1000.00;-0.11
+E-Truck;Electricity cost (energy price);Slot 2 (BET-414);33101.25;3.68
+E-Truck;CAPEX;Slot 3 (BET-414);50000.00;5.56
+E-Truck;OPEX;Slot 3 (BET-414);5000.00;0.56
+E-Truck;GHG quota credit (revenue);Slot 3 (BET-414);-1000.00;-0.11
+E-Truck;Electricity cost (energy price);Slot 3 (BET-414);25252.50;2.81
+E-Truck;CAPEX;Slot 4 (BET-414);50000.00;5.56
+E-Truck;OPEX;Slot 4 (BET-414);5000.00;0.56
+E-Truck;GHG quota credit (revenue);Slot 4 (BET-414);-1000.00;-0.11
+E-Truck;Electricity cost (energy price);Slot 4 (BET-414);26958.75;3.00
+E-Truck;CAPEX;Slot 5 (BET-414);50000.00;5.56
+E-Truck;OPEX;Slot 5 (BET-414);5000.00;0.56
+E-Truck;GHG quota credit (revenue);Slot 5 (BET-414);-1000.00;-0.11
+E-Truck;Electricity cost (energy price);Slot 5 (BET-414);27641.25;3.08
+Diesel;CAPEX;8x diesel truck;192000.00;21.36
+Diesel;OPEX;8x diesel truck;48000.00;5.34
+Diesel;Vehicle tax;8x diesel truck;4448.00;0.49
+Diesel;Fuel;Fuel cost of the diesel tours;88691.20;9.87
+Diesel;Toll;Toll cost of the diesel tours;22630.40;2.52
+Infrastructure;Charger CAPEX;2x DC-50;6000.00;0.67
+Infrastructure;Charger OPEX;2x DC-50;2000.00;0.22
+Infrastructure;Charger CAPEX;1x DC-200;10000.00;1.11
+Infrastructure;Charger OPEX;1x DC-200;1500.00;0.17
+Electricity;Base fee;Annual connection cost;1000.00;0.11
+Electricity;Demand charge;Peak 179.03 kW x 150 EUR/kW;26855.08;2.99
