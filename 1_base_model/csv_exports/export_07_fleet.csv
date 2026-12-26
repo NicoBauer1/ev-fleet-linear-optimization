@@ -1,0 +1,4 @@
+﻿Truck_Type;Count;Is_E_Truck;Is_Diesel;Battery_kWh;Max_Charging_Power_kW;Consumption_kWh_100km;Consumption_Diesel_l_100km;CAPEX_per_Truck_EUR_Year;OPEX_per_Truck_EUR_Year;Vehicle_Tax_per_Truck_EUR_Year;GHG_Quota_Credit_per_Truck_EUR_Year;Fixed_Cost_Net_per_Truck_EUR_Year;Fixed_Cost_Total_EUR_Year;Average_Energy_per_Truck_kWh_Day;Average_Charging_Time_per_Truck_Hours;Distance_Total_km_Day;Distance_Total_km_Year
+Diesel;8;0;1;0;0;0;26;24000;6000;556;0;30556;244448;0.00;0.00;820;213200
+BET-621;0;1;0;621;400;110;0;60000;6000;0;1000;65000;0;0.00;0.00;0;0
+BET-414;6;1;0;414;400;105;0;50000;5000;0;1000;54000;324000;440.12;5.08;2515;653900

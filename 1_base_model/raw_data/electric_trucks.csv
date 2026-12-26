@@ -1,0 +1,3 @@
+truck_model;capex_yearly;opex_yearly;avg_energy_kWh_per_100km;ghg_credit_yearly;max_power;soc_max_kWh
+BET-621;60000;6000;110;1000;400;621
+BET-414;50000;5000;105;1000;400;414

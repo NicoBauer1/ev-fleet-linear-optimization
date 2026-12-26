@@ -1,0 +1,21 @@
+﻿Category;Parameter;Value;Unit;Description
+Time;OPERATING_DAYS;260.00;days/year;Number of working days per year
+Time;TIME_INTERVALS;96.00;intervals;Number of 15-minute intervals per day
+Time;INTERVAL_HOURS;0.25;hours;Length of one interval
+Time;NIGHT_START;72.00;interval;Start of the night (no staff)
+Time;NIGHT_END;24.00;interval;End of the night
+Electricity;ELECTRICITY_ENERGY_PRICE;0.25;EUR/kWh;Price per kWh
+Electricity;ELECTRICITY_DEMAND_CHARGE;150.00;EUR/kW/year;Price per kW of peak load
+Electricity;ELECTRICITY_BASE_FEE;1000.00;EUR/year;Fixed connection cost
+Diesel;DIESEL_PRICE;1.60;EUR/liter;Diesel price
+Diesel;TOLL_RATE;0.34;EUR/km;Toll cost per km
+Grid;GRID_MAX_POWER_BASE;500.00;kW;Base grid connection power
+Grid;GRID_UPGRADE_POWER;500.00;kW;Additional power with the grid upgrade
+Grid;GRID_UPGRADE_COST;10000.00;EUR/year;Cost of the grid upgrade
+Storage;STORAGE_CAPEX_POWER;30.00;EUR/kW/year;CAPEX per kW of storage power
+Storage;STORAGE_CAPEX_CAPACITY;350.00;EUR/kWh/year;CAPEX per kWh of capacity
+Storage;STORAGE_OPEX_RATE;0.02;fraction;OPEX as a share of CAPEX
+Storage;STORAGE_DOD;0.97;fraction;Max. depth of discharge (DoD)
+Limits;MAX_CHARGERS;3.00;units;Max. number of chargers
+Limits;MAX_ETRUCKS;14.00;units;Max. number of electric truck slots
+Limits;BIG_M;10000.00;-;Big-M constant for linearization

@@ -1,0 +1,1166 @@
+"""
+================================================================================
+TRUCK FLEET OPTIMIZATION - INTEGRATED MIP MODEL
+================================================================================
+
+MODEL STRUCTURE:
+  1. SETS & INDICES
+  2. PARAMETERS
+  3. DECISION VARIABLES
+  4. CONSTRAINTS
+  5. OBJECTIVE FUNCTION
+
+OPTIMIZATION GOAL:
+  Minimize the total cost (fleet + infrastructure + energy + storage)
+
+DECISIONS:
+  - Fleet composition (diesel vs. electric truck types)
+  - Tour assignment and tour chaining
+  - Charging infrastructure (number and type of chargers)
+  - Charging schedule (SOC, charging power, spot occupancy)
+  - Battery storage (capacity, power, peak shaving)
+  - Grid upgrade (optional transformer)
+
+INPUT DATA:
+  - routes.csv:          tours with start/end, distance, toll kilometers
+  - diesel_trucks.csv:   cost and consumption of the diesel trucks
+  - electric_trucks.csv: cost, battery and consumption of the electric trucks
+  - chargers.csv:        cost and power of the chargers
+
+SOLVER: Gurobi (MIP)
+================================================================================
+"""
+
+import pandas as pd
+import numpy as np
+import math
+import os
+from gurobipy import Model, GRB, quicksum
+
+# Get the directory where this script is located
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Import the dashboard and CSV export modules
+from create_dashboards import create_dashboards
+from create_csv_exports import create_csv_exports
+
+# ==============================================================================
+# 1. SETS & INDICES (notation - defined when the data is loaded)
+# ==============================================================================
+# i, j in {0, ..., n-1}     : tours
+# t in {0, ..., T-1}        : time intervals (15-minute slots)
+# k in {0, ..., K-1}        : charger positions
+# s in {0, ..., S-1}        : charging spots (2 per charger)
+# TRUCK_TYPES               : set of all truck types {Diesel, E-Truck1, E-Truck2, ...}
+# ETRUCK_TYPES              : set of electric truck types
+# CHARGER_TYPES             : set of charger types
+
+# ==============================================================================
+# 2. PARAMETERS
+# ==============================================================================
+
+# --- 2.1 Time parameters ---
+OPERATING_DAYS = 260            # Working days per year
+TIME_INTERVALS = 96             # T: number of time intervals per day
+INTERVAL_HOURS = 0.25           # Length of an interval in hours
+INTERVAL_MINUTES = 15           # Length of an interval in minutes
+
+# --- 2.2 Time boundaries (interval indices) ---
+NIGHT_START = 18 * 4            # 18:00 = interval 72
+NIGHT_END = 6 * 4               # 06:00 = interval 24
+DAY_START = 6 * 4               # Start of day
+DAY_END = 18 * 4                # End of day
+
+# --- 2.3 Fuel and toll cost ---
+DIESEL_PRICE = 1.60             # EUR/liter
+TOLL_RATE = 0.34                # EUR/km (tolled distance)
+
+# --- 2.4 Electricity cost ---
+ELECTRICITY_ENERGY_PRICE = 0.25  # EUR/kWh
+ELECTRICITY_BASE_FEE = 1000      # EUR/year (fixed cost)
+ELECTRICITY_DEMAND_CHARGE = 150  # EUR/kW/year (based on the peak load)
+
+# --- 2.5 Charging infrastructure ---
+MAX_CHARGERS = 3                # K: max. number of chargers
+CHARGING_SPOTS_PER_CHARGER = 2  # Spots per charger
+MAX_TOTAL_SPOTS = MAX_CHARGERS * CHARGING_SPOTS_PER_CHARGER  # S: total number of spots
+
+# --- 2.6 Grid connection ---
+GRID_MAX_POWER_BASE = 500       # Base power of the grid connection [kW]
+GRID_UPGRADE_POWER = 500        # Additional power with the grid upgrade [kW]
+GRID_UPGRADE_COST = 10000       # Cost of the grid upgrade [EUR/year]
+
+# --- 2.7 Battery storage ---
+STORAGE_CAPEX_POWER = 30        # EUR/kW/year (cost of power)
+STORAGE_CAPEX_CAPACITY = 350    # EUR/kWh/year (cost of capacity)
+STORAGE_OPEX_RATE = 0.02        # OPEX as a share of CAPEX
+STORAGE_EFFICIENCY = 0.98       # Round-trip efficiency
+STORAGE_DOD = 0.975             # Depth of discharge
+STORAGE_MAX_POWER = 500         # Max. storage power [kW]
+STORAGE_MAX_CAPACITY = 1000     # Max. storage capacity [kWh]
+
+# --- 2.8 Solver parameters ---
+BIG_M_SOC = 700                 # Big-M for the SOC constraints
+BIG_M_POWER = 500               # Big-M for the power constraints
+BIG_M = 10000                   # General Big-M
+MAX_ETRUCKS = 14                # Max. number of electric trucks
+
+# --- 2.9 Helper functions ---
+def time_to_interval(time_str: str) -> int:
+    h, m = map(int, time_str.split(':'))
+    return h * 4 + m // 15
+
+def interval_to_time(interval: int) -> str:
+    interval = interval % 96
+    h = interval // 4
+    m = (interval % 4) * 15
+    return f"{h:02d}:{m:02d}"
+
+def is_night_interval(interval: int) -> bool:
+    interval = interval % 96
+    return interval >= NIGHT_START or interval < NIGHT_END
+
+def is_day_interval(interval: int) -> bool:
+    return not is_night_interval(interval)
+
+def get_spots_for_charger(k, spots_per_charger=2):
+    return list(range(k * spots_per_charger, (k + 1) * spots_per_charger))
+
+# ==============================================================================
+# LOAD THE DATA (parameters from CSV files)
+# ==============================================================================
+print("=" * 80)
+print("       TRUCK FLEET OPTIMIZATION - INTEGRATED MIP MODEL")
+print("=" * 80)
+
+print("\n[DATA] Loading input files...")
+routes_df = pd.read_csv(os.path.join(SCRIPT_DIR, 'raw_data/routes.csv'), sep=';', encoding='utf-8-sig')
+routes_df['start_interval'] = routes_df['starttime'].apply(time_to_interval)
+routes_df['end_interval'] = routes_df['endtime'].apply(time_to_interval)
+
+diesel_trucks_df = pd.read_csv(os.path.join(SCRIPT_DIR, 'raw_data/diesel_trucks.csv'), sep=';')
+diesel_truck = diesel_trucks_df.iloc[0]
+
+electric_trucks_df = pd.read_csv(os.path.join(SCRIPT_DIR, 'raw_data/electric_trucks.csv'), sep=';')
+chargers_df = pd.read_csv(os.path.join(SCRIPT_DIR, 'raw_data/chargers.csv'), sep=';')
+
+TRUCK_TYPES = ['Diesel']
+ETRUCK_TYPES = []
+truck_data = {'Diesel': diesel_truck}
+
+for _, etruck in electric_trucks_df.iterrows():
+    name = etruck['truck_model']
+    TRUCK_TYPES.append(name)
+    ETRUCK_TYPES.append(name)
+    truck_data[name] = etruck
+
+CHARGER_TYPES = chargers_df['charger_model'].tolist()
+charger_data = {row['charger_model']: row for _, row in chargers_df.iterrows()}
+
+n = len(routes_df)
+routes = routes_df.to_dict('records')
+
+print(f"        Tours loaded:        {n}")
+print(f"        Truck types:         {TRUCK_TYPES}")
+print(f"        Charger types:       {CHARGER_TYPES}")
+
+print(f"\n[PARAMETERS] Model configuration:")
+print(f"        Operating days/year: {OPERATING_DAYS}")
+print(f"        Time resolution:     {INTERVAL_MINUTES} min ({TIME_INTERVALS} intervals/day)")
+print(f"        Max. chargers:       {MAX_CHARGERS} ({MAX_TOTAL_SPOTS} spots)")
+print(f"        Grid connection:     {GRID_MAX_POWER_BASE} kW")
+print(f"        Grid upgrade:        +{GRID_UPGRADE_POWER} kW (optional)")
+
+energy_consumption = {i: {} for i in range(n)}
+route_feasible_etruck = {i: {} for i in range(n)}
+
+for i, route in enumerate(routes):
+    km = route['distance_total']
+    for et in ETRUCK_TYPES:
+        consumption = truck_data[et]['avg_energy_kWh_per_100km']
+        battery_cap = truck_data[et]['soc_max_kWh']
+        energy_needed = (km / 100) * consumption
+        energy_consumption[i][et] = energy_needed
+        route_feasible_etruck[i][et] = energy_needed <= battery_cap
+
+# COST CALCULATION
+charger_costs = {ct: charger_data[ct]['capex_yearly'] + charger_data[ct]['opex_yearly']
+                 for ct in CHARGER_TYPES}
+
+fix_costs = {}
+for t in TRUCK_TYPES:
+    if t == 'Diesel':
+        fix_costs[t] = truck_data[t]['capex_yearly'] + truck_data[t]['opex_yearly'] + truck_data[t]['vehicle_tax_yearly']
+    else:
+        fix_costs[t] = truck_data[t]['capex_yearly'] + truck_data[t]['opex_yearly'] - truck_data[t]['ghg_credit_yearly']
+
+var_costs = {i: {} for i in range(n)}
+fuel_costs = {i: 0.0 for i in range(n)}
+toll_costs = {i: 0.0 for i in range(n)}
+
+for i, route in enumerate(routes):
+    km_year = route['distance_total'] * OPERATING_DAYS
+    toll_km_year = route['distance_toll'] * OPERATING_DAYS
+
+    for t in TRUCK_TYPES:
+        if t == 'Diesel':
+            diesel_liters = (km_year / 100) * truck_data[t]['avg_diesel_per_100km']
+            fuel_costs[i] = diesel_liters * DIESEL_PRICE
+            toll_costs[i] = toll_km_year * TOLL_RATE
+            var_costs[i][t] = fuel_costs[i] + toll_costs[i]
+        else:
+            kwh = (km_year / 100) * truck_data[t]['avg_energy_kWh_per_100km']
+            var_costs[i][t] = kwh * ELECTRICITY_ENERGY_PRICE
+
+# TOUR COMPATIBILITY
+compatible = [[False] * n for _ in range(n)]
+gap_intervals = [[0] * n for _ in range(n)]
+
+for i in range(n):
+    for j in range(n):
+        if i != j and routes[i]['end_interval'] <= routes[j]['start_interval']:
+            compatible[i][j] = True
+            gap_intervals[i][j] = routes[j]['start_interval'] - routes[i]['end_interval']
+
+# TOUR PRESENCE MATRIX
+tour_active = {}
+for i in range(n):
+    tour_active[i] = {}
+    start_t = routes[i]['start_interval']
+    end_t = routes[i]['end_interval']
+    for t in range(TIME_INTERVALS):
+        tour_active[i][t] = 1 if start_t <= t < end_t else 0
+
+tour_energy_per_interval = {i: {} for i in range(n)}
+for i in range(n):
+    start_t = routes[i]['start_interval']
+    end_t = routes[i]['end_interval']
+    duration = end_t - start_t if end_t > start_t else 1
+    for et in ETRUCK_TYPES:
+        tour_energy_per_interval[i][et] = energy_consumption[i][et] / duration
+
+# ==============================================================================
+# BUILD THE GUROBI MODEL
+# ==============================================================================
+print("\n" + "=" * 80)
+print("       BUILDING THE MODEL")
+print("=" * 80)
+
+model = Model("Fleet_Mix_Integrated_with_Storage")
+model.setParam('OutputFlag', 1)
+model.setParam('MIPGap', 0.04)
+model.setParam('TimeLimit', 1800)
+model.setParam('Threads', 0)
+
+# ==============================================================================
+# 3. DECISION VARIABLES
+# ==============================================================================
+
+print("\n[VARIABLES] Strategic variables...")
+
+# --- 3.1 Fleet variables ---
+# w[i,t] = 1 if tour i is driven with truck type t
+w = {}
+for i in range(n):
+    for t in TRUCK_TYPES:
+        ub = 0 if (t in ETRUCK_TYPES and not route_feasible_etruck[i][t]) else 1
+        w[i, t] = model.addVar(vtype=GRB.BINARY, ub=ub, name=f"w_{i}_{t}")
+
+# x[i,j] = 1 if the same truck drives tour j directly after tour i
+x = {(i, j): model.addVar(vtype=GRB.BINARY, name=f"x_{i}_{j}")
+     for i in range(n) for j in range(n) if compatible[i][j]}
+
+# y[i] = 1 if tour i is the start of a chain (first tour of a truck on that day)
+y = {i: model.addVar(vtype=GRB.BINARY, name=f"y_{i}") for i in range(n)}
+
+# Number of trucks per type
+num_trucks_type = {t: model.addVar(vtype=GRB.INTEGER, lb=0, name=f"num_{t}") for t in TRUCK_TYPES}
+
+# --- 3.2 Charging infrastructure variables ---
+# z[ct] = number of chargers of type ct
+z = {ct: model.addVar(vtype=GRB.INTEGER, lb=0, ub=MAX_CHARGERS, name=f"z_{ct}") for ct in CHARGER_TYPES}
+
+# 1 if at least one electric truck is used
+uses_etruck = model.addVar(vtype=GRB.BINARY, name="uses_etruck")
+
+# --- 3.3 Grid variables ---
+# 1 if the grid upgrade (transformer) is active
+grid_upgrade = model.addVar(vtype=GRB.BINARY, name="grid_upgrade")
+
+# Grid import per time interval (after storage balancing)
+grid_import = {}
+for t in range(TIME_INTERVALS):
+    grid_import[t] = model.addVar(vtype=GRB.CONTINUOUS, lb=0, name=f"grid_import_{t}")
+
+# Maximum of the grid import (for the demand charge)
+peak_grid_import = model.addVar(vtype=GRB.CONTINUOUS, lb=0, name="peak_grid_import")
+
+# --- 3.4 Storage variables ---
+# Storage size (power in kW, capacity in kWh)
+storage_power = model.addVar(vtype=GRB.CONTINUOUS, lb=0, ub=STORAGE_MAX_POWER, name="storage_power")
+storage_capacity = model.addVar(vtype=GRB.CONTINUOUS, lb=0, ub=STORAGE_MAX_CAPACITY, name="storage_capacity")
+
+# Storage SOC per time interval
+storage_soc = {}
+for t in range(TIME_INTERVALS):
+    storage_soc[t] = model.addVar(vtype=GRB.CONTINUOUS, lb=0, name=f"storage_soc_{t}")
+
+# Storage charge/discharge power per time interval
+storage_charge = {}
+for t in range(TIME_INTERVALS):
+    storage_charge[t] = model.addVar(vtype=GRB.CONTINUOUS, lb=0, name=f"storage_charge_{t}")
+
+storage_discharge = {}
+for t in range(TIME_INTERVALS):
+    storage_discharge[t] = model.addVar(vtype=GRB.CONTINUOUS, lb=0, name=f"storage_discharge_{t}")
+
+model.update()
+
+print("[VARIABLES] Operational variables...")
+
+# --- 3.5 Electric truck chain variables ---
+# etruck_active[i] = 1 if electric truck chain i is active (start of a chain with an electric truck)
+etruck_active = {}
+for i in range(n):
+    etruck_active[i] = model.addVar(vtype=GRB.BINARY, name=f"ea_{i}")
+
+# etruck_type[i,et] = 1 if electric truck chain i is of type et
+etruck_type = {}
+for i in range(n):
+    for et in ETRUCK_TYPES:
+        etruck_type[i, et] = model.addVar(vtype=GRB.BINARY, name=f"et_{i}_{et}")
+
+# soc[i,t] = state of charge of electric truck chain i at time t
+soc = {}
+for i in range(n):
+    for t in range(TIME_INTERVALS):
+        soc[i, t] = model.addVar(vtype=GRB.CONTINUOUS, lb=0, name=f"soc_{i}_{t}")
+
+# power[i,t] = charging power of electric truck chain i at time t
+power = {}
+for i in range(n):
+    for t in range(TIME_INTERVALS):
+        power[i, t] = model.addVar(vtype=GRB.CONTINUOUS, lb=0, name=f"pow_{i}_{t}")
+
+# at_depot[i,t] = 1 if electric truck chain i is at the depot at time t
+at_depot = {}
+for i in range(n):
+    for t in range(TIME_INTERVALS):
+        at_depot[i, t] = model.addVar(vtype=GRB.BINARY, name=f"dep_{i}_{t}")
+
+# --- 3.6 Spot variables ---
+# spot_active[s] = 1 if charging spot s is active (charger installed)
+spot_active = {}
+for s in range(MAX_TOTAL_SPOTS):
+    spot_active[s] = model.addVar(vtype=GRB.BINARY, name=f"sa_{s}")
+
+# at_spot[i,s,t] = 1 if electric truck chain i is at spot s at time t
+at_spot = {}
+for i in range(n):
+    for s in range(MAX_TOTAL_SPOTS):
+        for t in range(TIME_INTERVALS):
+            at_spot[i, s, t] = model.addVar(vtype=GRB.BINARY, name=f"as_{i}_{s}_{t}")
+
+# Max. available charging power per spot (depends on the charger type)
+spot_charger_power = {}
+for s in range(MAX_TOTAL_SPOTS):
+    spot_charger_power[s] = model.addVar(vtype=GRB.CONTINUOUS, lb=0, name=f"scp_{s}")
+
+# --- 3.7 Grid load variables ---
+# grid_load[t] = total charging load at time t
+grid_load = {}
+for t in range(TIME_INTERVALS):
+    grid_load[t] = model.addVar(vtype=GRB.CONTINUOUS, lb=0, name=f"grid_{t}")
+
+model.update()
+
+print(f"        Variables created: {model.NumVars}")
+
+# ==============================================================================
+# 4. CONSTRAINTS
+# ==============================================================================
+
+print("\n[CONSTRAINTS] Creating constraints...")
+
+# ------------------------------------------------------------------------------
+# C1: TOUR ASSIGNMENT
+# ------------------------------------------------------------------------------
+# C1.1: Each tour needs exactly one truck type
+#       sum_t w[i,t] = 1  for all i
+for i in range(n):
+    model.addConstr(quicksum(w[i, t] for t in TRUCK_TYPES) == 1, name=f"C1_tour_assign_{i}")
+
+# ------------------------------------------------------------------------------
+# C2: TOUR CHAINING
+# ------------------------------------------------------------------------------
+# C2.1: At most one successor per tour
+#       sum_j x[i,j] <= 1  for all i
+for i in range(n):
+    successors = [x[i, j] for j in range(n) if (i, j) in x]
+    if successors:
+        model.addConstr(quicksum(successors) <= 1, name=f"C2_max_succ_{i}")
+
+# C2.2: Either the start of a chain (y=1) or exactly one predecessor
+#       y[j] + sum_i x[i,j] = 1  for all j
+for j in range(n):
+    predecessors = [x[i, j] for i in range(n) if (i, j) in x]
+    if predecessors:
+        model.addConstr(y[j] + quicksum(predecessors) == 1, name=f"C2_pred_{j}")
+    else:
+        model.addConstr(y[j] == 1, name=f"C2_first_{j}")
+
+# C2.3: Chained tours must have the same truck type
+#       x[i,j] <= w[i,t] - w[j,t] + 1  for all i,j,t
+for i in range(n):
+    for j in range(n):
+        if (i, j) in x:
+            for t in TRUCK_TYPES:
+                model.addConstr(x[i, j] <= w[i, t] - w[j, t] + 1, name=f"C2_chain_a_{i}_{j}_{t}")
+                model.addConstr(x[i, j] <= w[j, t] - w[i, t] + 1, name=f"C2_chain_b_{i}_{j}_{t}")
+
+# ------------------------------------------------------------------------------
+# C3: FLEET SIZE
+# ------------------------------------------------------------------------------
+# C3.1: Auxiliary variable start_type[i,t] = y[i] * w[i,t] (linearization)
+start_type = {}
+for i in range(n):
+    for t in TRUCK_TYPES:
+        start_type[i, t] = model.addVar(vtype=GRB.BINARY, name=f"st_{i}_{t}")
+        model.addConstr(start_type[i, t] <= y[i], name=f"C3_st_a_{i}_{t}")
+        model.addConstr(start_type[i, t] <= w[i, t], name=f"C3_st_b_{i}_{t}")
+        model.addConstr(start_type[i, t] >= y[i] + w[i, t] - 1, name=f"C3_st_c_{i}_{t}")
+
+# C3.2: Minimum number of trucks per type = number of chain starts of this type
+#       num_trucks[t] >= sum_i start_type[i,t]
+for t in TRUCK_TYPES:
+    model.addConstr(num_trucks_type[t] >= quicksum(start_type[i, t] for i in range(n)), name=f"C3_min_trucks_{t}")
+
+# ------------------------------------------------------------------------------
+# C4: CHARGING INFRASTRUCTURE
+# ------------------------------------------------------------------------------
+# C4.1: Limit on the number of chargers
+#       sum_ct z[ct] <= K
+model.addConstr(quicksum(z[ct] for ct in CHARGER_TYPES) <= MAX_CHARGERS, name="C4_max_chargers")
+
+# C4.2: At least one charger if there are electric trucks
+for et in ETRUCK_TYPES:
+    model.addConstr(uses_etruck >= num_trucks_type[et] / 100, name=f"C4_use_et_{et}")
+model.addConstr(quicksum(z[ct] for ct in CHARGER_TYPES) >= uses_etruck, name="C4_min_chargers")
+
+model.update()
+
+# ------------------------------------------------------------------------------
+# C5: ELECTRIC TRUCK ACTIVATION
+# ------------------------------------------------------------------------------
+# C5.1: etruck_active[i] = 1 if and only if tour i is the start of a chain AND uses an electric truck
+#       (linearization of etruck_active[i] = y[i] * sum_et w[i,et])
+for i in range(n):
+    model.addConstr(etruck_active[i] <= y[i], name=f"C5_ea_y_{i}")
+    model.addConstr(etruck_active[i] <= quicksum(w[i, et] for et in ETRUCK_TYPES), name=f"C5_ea_et_{i}")
+    model.addConstr(etruck_active[i] >= y[i] + quicksum(w[i, et] for et in ETRUCK_TYPES) - 1, name=f"C5_ea_comb_{i}")
+
+    # C5.2: etruck_type[i,et] = 1 if and only if electric truck chain i is of type et
+    for et in ETRUCK_TYPES:
+        model.addConstr(etruck_type[i, et] <= etruck_active[i], name=f"C5_ett_a_{i}_{et}")
+        model.addConstr(etruck_type[i, et] <= w[i, et], name=f"C5_ett_b_{i}_{et}")
+        model.addConstr(etruck_type[i, et] >= etruck_active[i] + w[i, et] - 1, name=f"C5_ett_c_{i}_{et}")
+
+    # C5.3: Exactly one electric truck type per active chain
+    model.addConstr(quicksum(etruck_type[i, et] for et in ETRUCK_TYPES) == etruck_active[i], name=f"C5_one_type_{i}")
+
+# ------------------------------------------------------------------------------
+# C6: ASSIGNMENT OF TOURS TO CHAINS
+# ------------------------------------------------------------------------------
+# Auxiliary variables for chain tracking
+on_any_tour = {}
+for i in range(n):
+    for t in range(TIME_INTERVALS):
+        on_any_tour[i, t] = model.addVar(vtype=GRB.BINARY, name=f"oat_{i}_{t}")
+
+tour_in_chain = {}
+for i in range(n):
+    for j in range(n):
+        tour_in_chain[i, j] = model.addVar(vtype=GRB.BINARY, name=f"tic_{i}_{j}")
+
+# C6.1: The start of a chain belongs to its own chain
+#       tour_in_chain[i,i] = etruck_active[i]
+for i in range(n):
+    model.addConstr(tour_in_chain[i, i] == etruck_active[i], name=f"C6_tic_self_{i}")
+
+# C6.2: Chain propagation: tour j is in chain i if its predecessor is in chain i
+for i in range(n):
+    for j in range(n):
+        if i != j:
+            model.addConstr(tour_in_chain[i, j] <= etruck_active[i], name=f"C6_tic_act_{i}_{j}")
+            predecessors = [(k, j) for k in range(n) if (k, j) in x]
+            if predecessors:
+                for k, _ in predecessors:
+                    model.addConstr(tour_in_chain[i, j] >= tour_in_chain[i, k] + x[k, j] - 1,
+                                   name=f"C6_tic_chain_{i}_{k}_{j}")
+
+# C6.3: Each electric truck tour belongs to exactly one chain
+#       sum_i tour_in_chain[i,j] = sum_et w[j,et]
+for j in range(n):
+    model.addConstr(
+        quicksum(tour_in_chain[i, j] for i in range(n)) == quicksum(w[j, et] for et in ETRUCK_TYPES),
+        name=f"C6_tic_unique_{j}"
+    )
+
+# ------------------------------------------------------------------------------
+# C7: DEPOT PRESENCE
+# ------------------------------------------------------------------------------
+# C7.1: on_any_tour[i,t] = 1 if electric truck chain i is on tour at time t
+for i in range(n):
+    for t in range(TIME_INTERVALS):
+        active_tours_at_t = [tour_in_chain[i, j] for j in range(n) if tour_active[j][t] == 1]
+        if active_tours_at_t:
+            model.addConstr(on_any_tour[i, t] <= quicksum(active_tours_at_t), name=f"C7_oat_ub_{i}_{t}")
+            for j in range(n):
+                if tour_active[j][t] == 1:
+                    model.addConstr(on_any_tour[i, t] >= tour_in_chain[i, j], name=f"C7_oat_lb_{i}_{t}_{j}")
+        else:
+            model.addConstr(on_any_tour[i, t] == 0, name=f"C7_oat_zero_{i}_{t}")
+
+# C7.2: at_depot[i,t] = 1 if and only if the electric truck is active AND not on tour
+#       (linearization: at_depot = etruck_active * (1 - on_any_tour))
+for i in range(n):
+    for t in range(TIME_INTERVALS):
+        model.addConstr(at_depot[i, t] <= etruck_active[i], name=f"C7_dep_act_{i}_{t}")
+        model.addConstr(at_depot[i, t] <= 1 - on_any_tour[i, t], name=f"C7_dep_tour_{i}_{t}")
+        model.addConstr(at_depot[i, t] >= etruck_active[i] - on_any_tour[i, t], name=f"C7_dep_comb_{i}_{t}")
+
+model.update()
+
+# ------------------------------------------------------------------------------
+# C8: SOC DYNAMICS AND ENERGY CONSUMPTION
+# ------------------------------------------------------------------------------
+# Battery capacity and max. charging power depend on the electric truck type
+battery_cap = {}
+max_charge_power = {}
+for i in range(n):
+    battery_cap[i] = quicksum(etruck_type[i, et] * truck_data[et]['soc_max_kWh'] for et in ETRUCK_TYPES)
+    max_charge_power[i] = quicksum(etruck_type[i, et] * truck_data[et]['max_power'] for et in ETRUCK_TYPES)
+
+# C8.1: Energy consumption per interval based on the active tours
+energy_use = {}
+for i in range(n):
+    for t in range(TIME_INTERVALS):
+        energy_use[i, t] = model.addVar(vtype=GRB.CONTINUOUS, lb=0, name=f"eu_{i}_{t}")
+        consumption_terms = []
+        for et in ETRUCK_TYPES:
+            for j in range(n):
+                if tour_active[j][t] == 1:
+                    consumption_terms.append((tour_in_chain[i, j], etruck_type[i, et],
+                                             tour_energy_per_interval[j][et]))
+        if consumption_terms:
+            energy_use_terms = []
+            for idx, (tic_var, et_var, coef) in enumerate(consumption_terms):
+                aux = model.addVar(vtype=GRB.BINARY, name=f"aux_eu_{i}_{t}_{idx}")
+                model.addConstr(aux <= tic_var, name=f"C8_aux_a_{i}_{t}_{idx}")
+                model.addConstr(aux <= et_var, name=f"C8_aux_b_{i}_{t}_{idx}")
+                model.addConstr(aux >= tic_var + et_var - 1, name=f"C8_aux_c_{i}_{t}_{idx}")
+                energy_use_terms.append(aux * coef)
+            model.addConstr(energy_use[i, t] == quicksum(energy_use_terms), name=f"C8_eu_def_{i}_{t}")
+        else:
+            model.addConstr(energy_use[i, t] == 0, name=f"C8_eu_zero_{i}_{t}")
+
+# C8.2: Upper SOC bound = battery capacity
+#       soc[i,t] <= battery_cap[i]
+for i in range(n):
+    for t in range(TIME_INTERVALS):
+        model.addConstr(soc[i, t] <= battery_cap[i], name=f"C8_soc_ub_{i}_{t}")
+        model.addConstr(soc[i, t] <= BIG_M_SOC * etruck_active[i], name=f"C8_soc_act_{i}_{t}")
+
+# C8.3: SOC dynamics: SOC(t+1) = SOC(t) + charge - consumption
+#       soc[i,t+1] = soc[i,t] + power[i,t] * dt - energy_use[i,t]
+for i in range(n):
+    for t in range(TIME_INTERVALS - 1):
+        model.addConstr(
+            soc[i, t + 1] == soc[i, t] + power[i, t] * INTERVAL_HOURS - energy_use[i, t],
+            name=f"C8_soc_dyn_{i}_{t}"
+        )
+    # C8.4: Cyclic boundary condition (the day repeats)
+    model.addConstr(
+        soc[i, 0] == soc[i, TIME_INTERVALS - 1] + power[i, TIME_INTERVALS - 1] * INTERVAL_HOURS - energy_use[i, TIME_INTERVALS - 1],
+        name=f"C8_soc_cyclic_{i}"
+    )
+
+# C8.5: Min. SOC before a tour starts: enough energy for the whole tour
+#       soc[i, start_t] >= energy_consumption[j] if tour j is in chain i
+for i in range(n):
+    for j in range(n):
+        start_t = routes[j]['start_interval']
+        for et in ETRUCK_TYPES:
+            min_soc_needed = energy_consumption[j][et]
+            aux_min = model.addVar(vtype=GRB.BINARY, name=f"aux_min_{i}_{j}_{et}")
+            model.addConstr(aux_min <= tour_in_chain[i, j], name=f"C8_amin_a_{i}_{j}_{et}")
+            model.addConstr(aux_min <= etruck_type[i, et], name=f"C8_amin_b_{i}_{j}_{et}")
+            model.addConstr(aux_min >= tour_in_chain[i, j] + etruck_type[i, et] - 1, name=f"C8_amin_c_{i}_{j}_{et}")
+            model.addConstr(soc[i, start_t] >= min_soc_needed * aux_min, name=f"C8_min_soc_{i}_{j}_{et}")
+
+# C8.6: Charging only at the depot, limited by the max. charging power of the truck
+#       power[i,t] <= max_charge_power[i] * at_depot[i,t]
+for i in range(n):
+    for t in range(TIME_INTERVALS):
+        model.addConstr(power[i, t] <= max_charge_power[i] * at_depot[i, t], name=f"C8_pow_depot_{i}_{t}")
+
+model.update()
+
+# ------------------------------------------------------------------------------
+# C9: SPOT ASSIGNMENT AND CHARGERS
+# ------------------------------------------------------------------------------
+# C9.1: Charger positions: at most one type per position
+charger_type_at_pos = {}
+for k in range(MAX_CHARGERS):
+    for ct in CHARGER_TYPES:
+        charger_type_at_pos[k, ct] = model.addVar(vtype=GRB.BINARY, name=f"ct_pos_{k}_{ct}")
+    model.addConstr(
+        quicksum(charger_type_at_pos[k, ct] for ct in CHARGER_TYPES) <= 1,
+        name=f"C9_one_type_pos_{k}"
+    )
+
+# C9.2: Link the number of chargers to the positions
+#       sum_k charger_type_at_pos[k,ct] = z[ct]
+for ct in CHARGER_TYPES:
+    model.addConstr(
+        quicksum(charger_type_at_pos[k, ct] for k in range(MAX_CHARGERS)) == z[ct],
+        name=f"C9_z_link_{ct}"
+    )
+
+# C9.3: Spot power and activation based on the charger type
+for k in range(MAX_CHARGERS):
+    s1 = k * 2
+    s2 = k * 2 + 1
+    current_power = quicksum(
+        charger_type_at_pos[k, ct] * charger_data[ct]['max_power']
+        for ct in CHARGER_TYPES
+    )
+    model.addConstr(spot_charger_power[s1] == current_power, name=f"C9_scp_pos_{k}_a")
+    model.addConstr(spot_charger_power[s2] == current_power, name=f"C9_scp_pos_{k}_b")
+    has_charger_at_pos = quicksum(charger_type_at_pos[k, ct] for ct in CHARGER_TYPES)
+    model.addConstr(spot_active[s1] == has_charger_at_pos, name=f"C9_sa_pos_{k}_a")
+    model.addConstr(spot_active[s2] == has_charger_at_pos, name=f"C9_sa_pos_{k}_b")
+
+# C9.4: At most one truck per spot and time interval
+#       sum_i at_spot[i,s,t] <= spot_active[s]
+for s in range(MAX_TOTAL_SPOTS):
+    for t in range(TIME_INTERVALS):
+        model.addConstr(quicksum(at_spot[i, s, t] for i in range(n)) <= spot_active[s],
+                       name=f"C9_spot_cap_{s}_{t}")
+
+# C9.5: A truck can only be at one spot at a time
+#       sum_s at_spot[i,s,t] <= at_depot[i,t]
+for i in range(n):
+    for t in range(TIME_INTERVALS):
+        model.addConstr(quicksum(at_spot[i, s, t] for s in range(MAX_TOTAL_SPOTS)) <= at_depot[i, t],
+                       name=f"C9_one_spot_{i}_{t}")
+
+# C9.6: Charging power only at a spot
+#       power[i,t] <= M * sum_s at_spot[i,s,t]
+for i in range(n):
+    for t in range(TIME_INTERVALS):
+        model.addConstr(power[i, t] <= BIG_M_POWER * quicksum(at_spot[i, s, t] for s in range(MAX_TOTAL_SPOTS)),
+                       name=f"C9_pow_spot_{i}_{t}")
+
+# ------------------------------------------------------------------------------
+# C10: NIGHT BLOCKING (no staff 18:00-06:00)
+# ------------------------------------------------------------------------------
+# C10.1: No plugging in or unplugging during the night
+night_intervals = list(range(NIGHT_START, TIME_INTERVALS)) + list(range(0, NIGHT_END))
+
+for i in range(n):
+    for s in range(MAX_TOTAL_SPOTS):
+        for t in night_intervals:
+            t_next = (t + 1) % TIME_INTERVALS
+            if t_next == DAY_START:
+                continue
+            model.addConstr(
+                at_spot[i, s, t] <= at_spot[i, s, t_next] + on_any_tour[i, t_next],
+                name=f"C10_no_unplug_{i}_{s}_{t}"
+            )
+            model.addConstr(
+                at_spot[i, s, t_next] <= at_spot[i, s, t] + on_any_tour[i, t],
+                name=f"C10_no_ghost_plug_{i}_{s}_{t}"
+            )
+
+# ------------------------------------------------------------------------------
+# C11: POWER SHARING
+# ------------------------------------------------------------------------------
+# C11.1: Both spots of a charger share its power
+#        sum_i power_on_spot[i,s,t] <= charger_power[k]
+for k in range(MAX_CHARGERS):
+    s1 = k * 2
+    s2 = k * 2 + 1
+    for t in range(TIME_INTERVALS):
+        power_on_charger = []
+        for i in range(n):
+            for s in [s1, s2]:
+                aux_ps = model.addVar(vtype=GRB.CONTINUOUS, lb=0, name=f"aux_ps_{i}_{s}_{t}")
+                model.addConstr(aux_ps <= power[i, t], name=f"C11_aps_a_{i}_{s}_{t}")
+                model.addConstr(aux_ps <= BIG_M_POWER * at_spot[i, s, t], name=f"C11_aps_b_{i}_{s}_{t}")
+                model.addConstr(aux_ps >= power[i, t] - BIG_M_POWER * (1 - at_spot[i, s, t]), name=f"C11_aps_c_{i}_{s}_{t}")
+                power_on_charger.append(aux_ps)
+        model.addConstr(
+            quicksum(power_on_charger) <= spot_charger_power[s1],
+            name=f"C11_charger_cap_{k}_{t}"
+        )
+
+# ------------------------------------------------------------------------------
+# C12: GRID LOAD
+# ------------------------------------------------------------------------------
+# C12.1: Total grid load = sum of all charging power
+#        grid_load[t] = sum_i power[i,t]
+for t in range(TIME_INTERVALS):
+    model.addConstr(grid_load[t] == quicksum(power[i, t] for i in range(n)), name=f"C12_grid_def_{t}")
+
+# ------------------------------------------------------------------------------
+# C13: GRID UPGRADE
+# ------------------------------------------------------------------------------
+# C13.1: Grid import = charging load + storage charge - storage discharge
+#        grid_import[t] = grid_load[t] + storage_charge[t] - storage_discharge[t]
+for t in range(TIME_INTERVALS):
+    model.addConstr(grid_import[t] == grid_load[t] + storage_charge[t] - storage_discharge[t],
+                   name=f"C13_grid_import_def_{t}")
+
+# C13.2: Grid import limited by the grid connection (base + optional upgrade)
+#        grid_import[t] <= P_base + grid_upgrade * P_upgrade
+for t in range(TIME_INTERVALS):
+    model.addConstr(grid_import[t] <= GRID_MAX_POWER_BASE + grid_upgrade * GRID_UPGRADE_POWER,
+                   name=f"C13_grid_import_max_{t}")
+
+# C13.3: Peak grid import for the demand charge
+#        peak_grid_import >= grid_import[t]  for all t
+for t in range(TIME_INTERVALS):
+    model.addConstr(peak_grid_import >= grid_import[t], name=f"C13_peak_grid_{t}")
+
+# ------------------------------------------------------------------------------
+# C14: BATTERY STORAGE
+# ------------------------------------------------------------------------------
+# C14.1: Storage power limits (charge/discharge)
+#        storage_charge[t] <= storage_power, storage_discharge[t] <= storage_power
+for t in range(TIME_INTERVALS):
+    model.addConstr(storage_charge[t] <= storage_power, name=f"C14_storage_charge_max_{t}")
+    model.addConstr(storage_discharge[t] <= storage_power, name=f"C14_storage_discharge_max_{t}")
+
+# C14.2: Storage SOC limited by capacity * DoD
+#        storage_soc[t] <= storage_capacity * DoD
+for t in range(TIME_INTERVALS):
+    model.addConstr(storage_soc[t] <= storage_capacity * STORAGE_DOD,
+                   name=f"C14_storage_soc_max_{t}")
+
+# C14.3: Storage SOC dynamics with efficiency
+#        storage_soc[t+1] = storage_soc[t] + storage_charge[t]*sqrt(eta)*dt - storage_discharge[t]/sqrt(eta)*dt
+SQRT_EFF = math.sqrt(STORAGE_EFFICIENCY)
+for t in range(TIME_INTERVALS - 1):
+    model.addConstr(
+        storage_soc[t + 1] == storage_soc[t] +
+        storage_charge[t] * SQRT_EFF * INTERVAL_HOURS -
+        storage_discharge[t] / SQRT_EFF * INTERVAL_HOURS,
+        name=f"C14_storage_soc_dyn_{t}"
+    )
+
+# C14.4: Cyclic boundary condition of the storage (the day repeats)
+model.addConstr(
+    storage_soc[0] == storage_soc[TIME_INTERVALS - 1] +
+    storage_charge[TIME_INTERVALS - 1] * SQRT_EFF * INTERVAL_HOURS -
+    storage_discharge[TIME_INTERVALS - 1] / SQRT_EFF * INTERVAL_HOURS,
+    name="C14_storage_soc_cyclic"
+)
+
+# C14.5: Either charge OR discharge per interval (not both)
+#        storage_charge[t] <= storage_power * storage_mode[t]
+#        storage_discharge[t] <= storage_power * (1 - storage_mode[t])
+storage_mode = {}
+for t in range(TIME_INTERVALS):
+    storage_mode[t] = model.addVar(vtype=GRB.BINARY, name=f"storage_mode_{t}")
+    model.addConstr(storage_charge[t] <= storage_power * storage_mode[t], name=f"C14_storage_charge_{t}")
+    model.addConstr(storage_discharge[t] <= storage_power * (1 - storage_mode[t]), name=f"C14_storage_discharge_{t}")
+
+model.update()
+
+print(f"\n[MODEL] Variables: {model.NumVars} | Constraints: {model.NumConstrs}")
+
+# ==============================================================================
+# 5. OBJECTIVE FUNCTION
+# ==============================================================================
+# Minimize the total cost per year:
+#   min Z = C_fix + C_var + C_charger + C_electricity + C_grid + C_storage
+#
+# Where:
+#   C_fix         = sum_t (fix_costs[t] * num_trucks[t]) -- Fixed cost of the fleet
+#   C_var         = sum_i,t (var_costs[i,t] * w[i,t])    -- Variable cost
+#   C_charger     = sum_ct (charger_costs[ct] * z[ct])   -- Chargers
+#   C_electricity = BASE_FEE + DEMAND_CHARGE * peak      -- Electricity cost
+#   C_grid        = GRID_COST * grid_upgrade             -- Grid upgrade
+#   C_storage     = CAPEX_P * P_st + CAPEX_E * E_st      -- Storage cost
+
+storage_cost_factor = (1 + STORAGE_OPEX_RATE)
+
+model.setObjective(
+    quicksum(fix_costs[t] * num_trucks_type[t] for t in TRUCK_TYPES) +
+    quicksum(var_costs[i][t] * w[i, t] for i in range(n) for t in TRUCK_TYPES) +
+    quicksum(charger_costs[ct] * z[ct] for ct in CHARGER_TYPES) +
+    ELECTRICITY_BASE_FEE +
+    ELECTRICITY_DEMAND_CHARGE * peak_grid_import +
+    GRID_UPGRADE_COST * grid_upgrade +
+    STORAGE_CAPEX_POWER * storage_cost_factor * storage_power +
+    STORAGE_CAPEX_CAPACITY * storage_cost_factor * storage_capacity,
+    GRB.MINIMIZE
+)
+
+# ==============================================================================
+# START THE OPTIMIZATION
+# ==============================================================================
+print("\n" + "=" * 80)
+print("       OPTIMIZATION RUNNING...")
+print("=" * 80)
+
+model.optimize()
+
+# ==============================================================================
+# 6. RESULTS
+# ==============================================================================
+if model.status == GRB.OPTIMAL or model.status == GRB.TIME_LIMIT:
+    print(f"\n{'='*80}")
+    if model.status == GRB.OPTIMAL:
+        print("OPTIMAL SOLUTION FOUND")
+    else:
+        print("TIME LIMIT - BEST SOLUTION FOUND:")
+    print(f"{'='*80}")
+
+    print(f"Total cost: {model.objVal:,.2f} EUR/year")
+    print(f"MIP Gap: {model.MIPGap*100:.2f}%")
+
+    truck_counts = {t: int(num_trucks_type[t].X) for t in TRUCK_TYPES}
+
+    print(f"\n>>> OPTIMAL FLEET:")
+    for t in TRUCK_TYPES:
+        if truck_counts[t] > 0:
+            print(f"    {truck_counts[t]} x {t}")
+
+    print(f"\n>>> OPTIMAL CHARGER CONFIGURATION:")
+    charger_config = {}
+    for ct in CHARGER_TYPES:
+        count = int(z[ct].X)
+        if count > 0:
+            power_ct = charger_data[ct]['max_power']
+            charger_config[ct] = {'count': count, 'power': power_ct}
+            print(f"    {count} x {ct} ({power_ct} kW)")
+
+    num_chargers_purchased = sum(int(z[ct].X) for ct in CHARGER_TYPES)
+
+    spot_info = {}
+    for k in range(MAX_CHARGERS):
+        s1 = k * 2
+        s2 = k * 2 + 1
+        charger_at_pos = None
+        power_at_pos = 0
+        for ct in CHARGER_TYPES:
+            if charger_type_at_pos[k, ct].X > 0.5:
+                charger_at_pos = ct
+                power_at_pos = charger_data[ct]['max_power']
+                break
+        spot_info[s1] = {'charger_type': charger_at_pos, 'max_power': power_at_pos, 'position': k}
+        spot_info[s2] = {'charger_type': charger_at_pos, 'max_power': power_at_pos, 'position': k}
+
+    print(f"\n>>> SPOT CONFIGURATION:")
+    for k in range(num_chargers_purchased):
+        s1, s2 = k * 2, k * 2 + 1
+        ct = spot_info[s1]['charger_type']
+        pw = spot_info[s1]['max_power']
+        print(f"    Position {k+1}: {ct} ({pw} kW) -> Spot {s1+1} and Spot {s2+1}")
+
+    max_installed_power_val = sum(int(z[ct].X) * charger_data[ct]['max_power'] for ct in CHARGER_TYPES)
+    max_inst = max_installed_power_val
+    peak_actual = max(grid_load[t].X for t in range(TIME_INTERVALS))
+
+    print(f"\n>>> GRID LOAD:")
+    print(f"    Max. installed power:  {max_inst:.2f} kW")
+    print(f"    Peak load (optimized): {peak_actual:.2f} kW")
+    print(f"    Utilization: {(peak_actual/max_inst)*100:.2f}%" if max_inst > 0 else "    No charging spots")
+
+    fix_total = sum(fix_costs[t] * truck_counts[t] for t in TRUCK_TYPES)
+    charger_total = sum(charger_costs[ct] * int(z[ct].X) for ct in CHARGER_TYPES)
+
+    print(f"\n>>> ACTIVE ELECTRIC TRUCK SLOTS:")
+    active_slots = []
+    for i in range(n):
+        if etruck_active[i].X > 0.5:
+            slot_type = None
+            for et in ETRUCK_TYPES:
+                if etruck_type[i, et].X > 0.5:
+                    slot_type = et
+                    break
+            soc_profile_raw = [soc[i, t].X for t in range(TIME_INTERVALS)]
+            soc_min_val = min(soc_profile_raw)
+            soc_profile = [s - soc_min_val for s in soc_profile_raw]
+            power_profile = [power[i, t].X for t in range(TIME_INTERVALS)]
+            chain_tours = [j for j in range(n) if tour_in_chain[i, j].X > 0.5]
+            active_slots.append({
+                'slot': i,
+                'type': slot_type,
+                'tours': chain_tours,
+                'soc': soc_profile,
+                'power': power_profile,
+                'cap': truck_data[slot_type]['soc_max_kWh']
+            })
+            tour_names = [routes[j]['route_id'] for j in chain_tours]
+            print(f"    Slot {i}: {slot_type} - Tours: {tour_names}")
+            print(f"            SOC range: {min(soc_profile):.2f} - {max(soc_profile):.2f} kWh")
+            print(f"            Max charging power: {max(power_profile):.2f} kW")
+
+    grid_profile = [grid_load[t].X for t in range(TIME_INTERVALS)]
+
+    grid_upgrade_active = grid_upgrade.X > 0.5
+    grid_max_power_value = GRID_MAX_POWER_BASE + (GRID_UPGRADE_POWER if grid_upgrade_active else 0)
+
+    storage_power_value = storage_power.X
+    storage_capacity_value = storage_capacity.X
+
+    storage_soc_profile = [storage_soc[t].X for t in range(TIME_INTERVALS)]
+    storage_charge_profile = [storage_charge[t].X for t in range(TIME_INTERVALS)]
+    storage_discharge_profile = [storage_discharge[t].X for t in range(TIME_INTERVALS)]
+    grid_import_profile = [grid_import[t].X for t in range(TIME_INTERVALS)]
+    peak_grid_import_value = peak_grid_import.X
+
+    GRID_MAX = max(grid_profile) if grid_profile else 0
+    GRID_MEAN = np.mean(grid_profile) if grid_profile else 0
+    GRID_ENERGY = sum(grid_profile) * INTERVAL_HOURS
+
+    print(f"\n>>> GRID LOAD PROFILE:")
+    print(f"    Max: {GRID_MAX:.2f} kW")
+    print(f"    Average: {GRID_MEAN:.2f} kW")
+    print(f"    Total (energy/day): {GRID_ENERGY:.2f} kWh")
+
+    print(f"\n>>> GRID UPGRADE:")
+    print(f"    Upgrade active:        {'YES' if grid_upgrade_active else 'NO'}")
+    print(f"    Base connection:       {GRID_MAX_POWER_BASE:.2f} kW")
+    if grid_upgrade_active:
+        print(f"    + Upgrade:             {GRID_UPGRADE_POWER:.2f} kW")
+        print(f"    Upgrade cost:          {GRID_UPGRADE_COST:,.2f} EUR/year")
+    print(f"    Max. grid power:       {grid_max_power_value:.2f} kW")
+
+    storage_active = storage_capacity_value > 0
+
+    if storage_active:
+        print(f"\n>>> BATTERY STORAGE: *** ACTIVE ***")
+        print(f"    Storage power:         {storage_power_value:.2f} kW")
+        print(f"    Storage capacity:      {storage_capacity_value:.2f} kWh")
+        storage_capex = (STORAGE_CAPEX_POWER * storage_power_value +
+                         STORAGE_CAPEX_CAPACITY * storage_capacity_value)
+        storage_opex = storage_capex * STORAGE_OPEX_RATE
+        storage_total = storage_capex + storage_opex
+        print(f"    Storage CAPEX:         {storage_capex:,.2f} EUR/year")
+        print(f"    Storage OPEX (2%):     {storage_opex:,.2f} EUR/year")
+        print(f"    Storage total:         {storage_total:,.2f} EUR/year")
+        print(f"    Max. SOC:              {max(storage_soc_profile):.2f} kWh")
+        print(f"    Max. charge:           {max(storage_charge_profile):.2f} kW")
+        print(f"    Max. discharge:        {max(storage_discharge_profile):.2f} kW")
+    else:
+        print(f"\n>>> BATTERY STORAGE: NOT PURCHASED")
+        storage_total = 0
+
+    peak_reduction = GRID_MAX - peak_grid_import_value if GRID_MAX > 0 else 0
+    peak_cost_final = ELECTRICITY_DEMAND_CHARGE * peak_grid_import_value
+
+    print(f"\n>>> GRID IMPORT:")
+    print(f"    Peak grid import:      {peak_grid_import_value:.2f} kW")
+    print(f"    Peak charging load:    {GRID_MAX:.2f} kW")
+    if peak_reduction > 0:
+        print(f"    Peak reduction:        {peak_reduction:.2f} kW")
+
+    print(f"\n>>> COST BREAKDOWN:")
+    print(f"    Truck fixed cost:      {fix_total:,.2f} EUR/year")
+    print(f"    Charger cost:          {charger_total:,.2f} EUR/year")
+    print(f"    Electricity base fee:  {ELECTRICITY_BASE_FEE:,.2f} EUR/year")
+    print(f"    Demand charge (grid):  {peak_cost_final:,.2f} EUR/year")
+    print(f"    Storage cost:          {storage_total:,.2f} EUR/year")
+    grid_upgrade_cost_print = GRID_UPGRADE_COST if grid_upgrade_active else 0
+    print(f"    Grid upgrade:          {grid_upgrade_cost_print:,.2f} EUR/year")
+
+    print(f"\n{'='*80}")
+    print("OPTIMIZATION COMPLETED")
+    print(f"{'='*80}")
+
+    print(f"\n>>> SUMMARY:")
+    print(f"    Model type: INTEGRATED WITH STORAGE & GRID UPGRADE")
+    print(f"    Variables: {model.NumVars}")
+    print(f"    Constraints: {model.NumConstrs}")
+    print(f"    Total cost: {model.objVal:,.2f} EUR/year")
+    print(f"    MIP Gap: {model.MIPGap*100:.2f}%")
+    print(f"    Peak charging load: {peak_actual:.2f} kW")
+    print(f"    Peak grid import: {peak_grid_import_value:.2f} kW")
+
+elif model.status == GRB.INFEASIBLE:
+    print("\nModel is INFEASIBLE - there is no feasible solution")
+    print("Possible reasons:")
+    print("  - Too little charging capacity for the tours")
+    print("  - Time windows too tight")
+    print("  - Battery capacity too small")
+    print("\nComputing IIS...")
+    model.computeIIS()
+    model.write("integrated_iis.ilp")
+    print("IIS saved to: integrated_iis.ilp")
+
+else:
+    print(f"\nOptimization failed. Status: {model.status}")
+
+# ==============================================================================
+# 7. DASHBOARDS AND CSV EXPORT
+# ==============================================================================
+if model.status == GRB.OPTIMAL or model.status == GRB.TIME_LIMIT:
+    print(f"\n{'='*80}")
+    print("       CREATING DASHBOARDS AND CSV EXPORTS...")
+    print(f"{'='*80}")
+
+    # --- Additional calculated values ---
+    time_labels = [interval_to_time(t) for t in range(TIME_INTERVALS)]
+    total_spots_val = num_chargers_purchased * CHARGING_SPOTS_PER_CHARGER
+
+    # Calculate the energy cost
+    energy_cost_total = sum(grid_profile) * INTERVAL_HOURS * OPERATING_DAYS * ELECTRICITY_ENERGY_PRICE
+    peak_cost_total = ELECTRICITY_DEMAND_CHARGE * peak_grid_import_value
+    etruck_cost_total = energy_cost_total + peak_cost_total + ELECTRICITY_BASE_FEE
+
+    # Diesel cost for the optimized and the diesel-only scenario
+    DIESEL_VAR_OPTIMIZED = sum(var_costs[i]['Diesel'] * w[i, 'Diesel'].X for i in range(n))
+    DIESEL_FUEL_OPTIMIZED = sum(fuel_costs[i] * w[i, 'Diesel'].X for i in range(n))
+    DIESEL_TOLL_OPTIMIZED = sum(toll_costs[i] * w[i, 'Diesel'].X for i in range(n))
+
+    DIESEL_VAR_ALL = sum(var_costs[i]['Diesel'] for i in range(n))
+    DIESEL_FUEL_ALL = sum(fuel_costs[i] for i in range(n))
+    DIESEL_TOLL_ALL = sum(toll_costs[i] for i in range(n))
+
+    GRID_IMPORT_MEAN = np.mean(grid_import_profile) if grid_import_profile else 0
+
+    # Calculate the storage OPEX
+    storage_capex = (STORAGE_CAPEX_POWER * storage_power_value +
+                     STORAGE_CAPEX_CAPACITY * storage_capacity_value)
+    storage_opex = storage_capex * STORAGE_OPEX_RATE
+
+    # --- DATA DICTIONARY FOR THE EXPORT MODULES ---
+    data = {
+        # Gurobi model
+        'model': model,
+
+        # Tours and their number
+        'routes': routes,
+        'n': n,
+
+        # Fleet
+        'truck_counts': truck_counts,
+        'active_slots': active_slots,
+        'truck_data': truck_data,
+        'TRUCK_TYPES': TRUCK_TYPES,
+        'ETRUCK_TYPES': ETRUCK_TYPES,
+        'num_trucks_type': num_trucks_type,
+
+        # Chargers
+        'charger_data': charger_data,
+        'CHARGER_TYPES': CHARGER_TYPES,
+        'charger_type_at_pos': charger_type_at_pos,
+        'spot_info': spot_info,
+
+        # Profiles
+        'grid_profile': grid_profile,
+        'grid_import_profile': grid_import_profile,
+        'storage_soc_profile': storage_soc_profile,
+        'storage_charge_profile': storage_charge_profile,
+        'storage_discharge_profile': storage_discharge_profile,
+
+        # Decision variables
+        'z': z,
+        'w': w,
+        'at_depot': at_depot,
+        'at_spot': at_spot,
+        'on_any_tour': on_any_tour,
+        'tour_active': tour_active,
+
+        # Cost and energy
+        'fix_costs': fix_costs,
+        'var_costs': var_costs,
+        'energy_consumption': energy_consumption,
+        'route_feasible_etruck': route_feasible_etruck,
+        'fuel_costs': fuel_costs,
+        'toll_costs': toll_costs,
+        'energy_cost_total': energy_cost_total,
+        'peak_cost_total': peak_cost_total,
+        'etruck_cost_total': etruck_cost_total,
+
+        # Time
+        'time_labels': time_labels,
+        'is_night_interval': is_night_interval,
+
+        # Constants
+        'TIME_INTERVALS': TIME_INTERVALS,
+        'OPERATING_DAYS': OPERATING_DAYS,
+        'INTERVAL_HOURS': INTERVAL_HOURS,
+        'DAY_START': DAY_START,
+        'NIGHT_START': NIGHT_START,
+        'NIGHT_END': NIGHT_END,
+        'ELECTRICITY_ENERGY_PRICE': ELECTRICITY_ENERGY_PRICE,
+        'ELECTRICITY_DEMAND_CHARGE': ELECTRICITY_DEMAND_CHARGE,
+        'ELECTRICITY_BASE_FEE': ELECTRICITY_BASE_FEE,
+        'DIESEL_PRICE': DIESEL_PRICE,
+        'TOLL_RATE': TOLL_RATE,
+        'GRID_MAX_POWER_BASE': GRID_MAX_POWER_BASE,
+        'GRID_UPGRADE_POWER': GRID_UPGRADE_POWER,
+        'GRID_UPGRADE_COST': GRID_UPGRADE_COST,
+        'STORAGE_CAPEX_POWER': STORAGE_CAPEX_POWER,
+        'STORAGE_CAPEX_CAPACITY': STORAGE_CAPEX_CAPACITY,
+        'STORAGE_OPEX_RATE': STORAGE_OPEX_RATE,
+        'STORAGE_DOD': STORAGE_DOD,
+        'MAX_CHARGERS': MAX_CHARGERS,
+        'MAX_ETRUCKS': MAX_ETRUCKS,
+        'BIG_M': BIG_M,
+
+        # Calculated values
+        'num_chargers_purchased': num_chargers_purchased,
+        'total_spots_val': total_spots_val,
+        'max_inst': max_inst,
+        'peak_actual': peak_actual,
+        'grid_upgrade_active': grid_upgrade_active,
+        'grid_max_power_value': grid_max_power_value,
+        'storage_power_value': storage_power_value,
+        'storage_capacity_value': storage_capacity_value,
+        'storage_active': storage_active,
+        'peak_grid_import_value': peak_grid_import_value,
+        'peak_reduction': peak_reduction,
+        'peak_cost_final': peak_cost_final,
+        'fix_total': fix_total,
+        'charger_total': charger_total,
+        'storage_total': storage_total,
+        'storage_opex': storage_opex,
+        'GRID_MAX': GRID_MAX,
+        'GRID_IMPORT_MEAN': GRID_IMPORT_MEAN,
+        'DIESEL_VAR_OPTIMIZED': DIESEL_VAR_OPTIMIZED,
+        'DIESEL_FUEL_OPTIMIZED': DIESEL_FUEL_OPTIMIZED,
+        'DIESEL_TOLL_OPTIMIZED': DIESEL_TOLL_OPTIMIZED,
+        'DIESEL_VAR_ALL': DIESEL_VAR_ALL,
+        'DIESEL_FUEL_ALL': DIESEL_FUEL_ALL,
+        'DIESEL_TOLL_ALL': DIESEL_TOLL_ALL,
+    }
+
+    # --- CREATE THE DASHBOARDS ---
+    print("\n[DASHBOARDS] Creating charts...")
+    dashboard_errors = create_dashboards(data)
+    if dashboard_errors:
+        print(f"    WARNING: {len(dashboard_errors)} dashboard errors occurred")
+        for err in dashboard_errors:
+            print(f"      - {err}")
+    else:
+        print("    All dashboards created successfully")
+
+    # --- CREATE THE CSV EXPORTS ---
+    print("\n[CSV EXPORT] Creating CSV files...")
+    csv_errors = create_csv_exports(data)
+    if csv_errors:
+        print(f"    WARNING: {len(csv_errors)} CSV export errors occurred")
+        for err in csv_errors:
+            print(f"      - {err}")
+    else:
+        print("    All CSV exports created successfully")
+
+    print(f"\n{'='*80}")
+    print("       DASHBOARDS AND CSV EXPORTS COMPLETED")
+    print(f"{'='*80}")

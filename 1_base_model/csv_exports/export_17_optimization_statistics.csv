@@ -1,0 +1,11 @@
+﻿Metric;Value;Unit
+Solver;Gurobi;-
+Status;Optimal;-
+Objective_Value;898773.4347457623;EUR/year
+MIP_Gap;3.993449372086099;%
+Number_of_Variables;61279;units
+Number_of_Binary_Variables;43504;units
+Number_of_Constraints;165486;units
+Runtime_Seconds;1193.8719999790192;s
+Number_of_Iterations;5822107.0;units
+Number_of_Nodes;2211.0;units
