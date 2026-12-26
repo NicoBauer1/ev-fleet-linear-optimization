@@ -1,0 +1,21 @@
+route_id;route_name;distance_total;distance_toll;starttime;endtime
+t-4;Short-Haul;250;150;06:45;17:15
+t-5;Short-Haul;250;150;06:30;17:00
+t-6;Short-Haul;250;150;06:00;16:30
+s-1;Location A;120;32;05:30;15:30
+s-2;Location A;120;32;06:00;16:00
+s-3;Location A;120;32;09:00;16:00
+s-4;Location A;120;32;06:30;16:30
+w1;Location A;100;32;05:30;15:30
+w2;Location A;100;32;08:00;18:00
+w3;Location A;100;32;06:45;16:45
+w4;Location A;100;32;06:00;16:00
+w5;Location A;100;32;07:00;17:00
+w6;Location A;100;32;05:30;15:30
+w7;Location A;100;32;07:15;17:15
+r1;Multi-Stop;285;259;18:00;22:30
+r2;Multi-Stop;250;220;16:30;21:45
+r3;Location B;235;219;17:45;21:30
+h3;Location C;180;160;18:45;22:45
+h4;Location C;180;160;18:30;22:30
+k1;Location D;275;235;16:30;22:30
