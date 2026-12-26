@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-labelledby="t d">
+  <title id="t">EV Fleet Linear Optimization</title>
+  <desc id="d">Fleet mix, charging infrastructure and charging schedule of a truck depot. Nico Bauer, Baden-Wuerttemberg Cooperative State University Stuttgart, 2026.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1E38"/>
+      <stop offset="1" stop-color="#143C6B"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="1278.5" height="318.5" rx="14" fill="url(#bg)" stroke="#2A4D78" stroke-width="1.5"/>
+  <g>
+    <polygon points="904.7,262.3 1156.5,262.3 1194.5,210.6 1115.2,124.3 987.5,93.2 904.7,138.1" fill="#4DA3FF" fill-opacity="0.14" stroke="#6FB4FF" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="884.0" cy="283.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="884.0" cy="248.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="884.0" cy="214.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="884.0" cy="179.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="884.0" cy="145.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="884.0" cy="110.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="884.0" cy="76.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="918.5" cy="283.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="918.5" cy="248.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="918.5" cy="214.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="918.5" cy="179.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="918.5" cy="145.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="918.5" cy="110.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="918.5" cy="76.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="953.0" cy="283.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="953.0" cy="248.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="953.0" cy="214.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="953.0" cy="179.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="953.0" cy="145.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="953.0" cy="110.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="953.0" cy="76.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="987.5" cy="283.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="987.5" cy="248.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="987.5" cy="214.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="987.5" cy="179.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="987.5" cy="145.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="987.5" cy="110.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="987.5" cy="76.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1022.0" cy="283.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1022.0" cy="248.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1022.0" cy="214.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1022.0" cy="179.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1022.0" cy="145.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1022.0" cy="110.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1022.0" cy="76.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1056.5" cy="283.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1056.5" cy="248.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1056.5" cy="214.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1056.5" cy="179.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1056.5" cy="145.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1056.5" cy="110.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1056.5" cy="76.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1091.0" cy="283.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1091.0" cy="248.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1091.0" cy="214.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1091.0" cy="179.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1091.0" cy="145.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1091.0" cy="110.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1091.0" cy="76.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1125.5" cy="283.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1125.5" cy="248.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1125.5" cy="214.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1125.5" cy="179.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1125.5" cy="145.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1125.5" cy="110.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1125.5" cy="76.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1160.0" cy="283.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1160.0" cy="248.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1160.0" cy="214.0" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1160.0" cy="179.5" r="3.2" fill="#D6E8FB"/>
+    <circle cx="1160.0" cy="145.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1160.0" cy="110.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1160.0" cy="76.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1194.5" cy="283.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1194.5" cy="248.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1194.5" cy="214.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1194.5" cy="179.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1194.5" cy="145.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1194.5" cy="110.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1194.5" cy="76.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1229.0" cy="283.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1229.0" cy="248.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1229.0" cy="214.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1229.0" cy="179.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1229.0" cy="145.0" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1229.0" cy="110.5" r="2.2" fill="#5E7FA6"/>
+    <circle cx="1229.0" cy="76.0" r="2.2" fill="#5E7FA6"/>
+    <line x1="1018.5" y1="59.4" x2="1215.2" y2="216.8" stroke="#F5B942" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="1008.2" y1="38.7" x2="1204.8" y2="196.1" stroke="#F5B942" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 8" stroke-opacity="0.9"/>
+    <circle cx="1125.5" cy="145.0" r="8.5" fill="#F5B942" stroke="#FFFFFF" stroke-width="2.5"/>
+  </g>
+  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+    <text x="56" y="74" font-size="19" font-weight="600" letter-spacing="2.6" fill="#8FC1F5">LINEAR OPTIMIZATION RESEARCH PROJECT</text>
+    <text x="54" y="136" font-size="52" font-weight="700" fill="#FFFFFF">EV Fleet Linear Optimization</text>
+    <text x="56" y="178" font-size="23" fill="#CFE0F2">Fleet mix, charging infrastructure and charging schedule of a truck depot</text>
+    <rect x="56" y="206" width="64" height="4" rx="2" fill="#F5B942"/>
+    <text x="56" y="250" font-size="26" font-weight="700" fill="#FFFFFF">Nico Bauer</text>
+    <text x="56" y="282" font-size="21" fill="#CFE0F2">Baden-Wuerttemberg Cooperative State University Stuttgart</text>
+  </g>
+</svg>

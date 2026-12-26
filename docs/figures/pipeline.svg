@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="344" viewBox="0 0 880 344"
+     role="img" aria-labelledby="title desc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="title">Data flow</title>
+  <desc id="desc">Tours, trucks, chargers and the values for prices, grid, storage and solar power go into optimize.py. The script prepares the data, builds the model with 61,279 variables and solves it with Gurobi. The results are tables and dashboards.</desc>
+  <style>
+    .card { fill: #ffffff; stroke: #d0d7de }
+    .t { fill: #1f2328 } .m { fill: #57606a } .on { fill: #ffffff } .ink { fill: #1f2328 }
+    .b { font-weight: 600 } .end { text-anchor: end } .mid { text-anchor: middle }
+    .node { fill: #eeecff; stroke: #9370db; stroke-width: 1.2 }
+    .group { fill: #ffffe6; stroke: #bfaee6 }
+    .line { fill: none; stroke: #4b4660; stroke-width: 1.5; stroke-linejoin: round }
+    .head { fill: #4b4660 }
+    .grid { stroke: #e3e7ec } .axis { stroke: #afb8c1 }
+    .c1 { fill: #007d63 } .c2 { fill: #3b7ddd } .c3 { fill: #f2a600 }
+    .tour { fill: #007d63; fill-opacity: 0.09 } .battery { fill: none; stroke: #007d63; stroke-width: 2.5; stroke-linejoin: round }
+    .dot { fill: #007d63; stroke: #ffffff; stroke-width: 2 }
+    .power { fill: #6a4ce2; fill-opacity: 0.2 } .powerline { fill: none; stroke: #6a4ce2; stroke-width: 2 }
+    .limit { stroke: #57606a; stroke-width: 1.5; stroke-dasharray: 6 4 }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #0d1117; stroke: #30363d }
+      .t { fill: #e6edf3 } .m { fill: #9da7b3 }
+      .node { fill: #2b2550; stroke: #a48bea }
+      .group { fill: #1f1e14; stroke: #6d5f9e }
+      .line { stroke: #bdb5d8 } .head { fill: #bdb5d8 }
+      .grid { stroke: #21262d } .axis { stroke: #484f58 }
+      .c1 { fill: #17a383 } .c2 { fill: #5a9cf5 } .c3 { fill: #d28e05 } .on { fill: #0d1117 }
+      .tour { fill: #17a383; fill-opacity: 0.16 } .battery { stroke: #17a383 }
+      .dot { fill: #17a383; stroke: #0d1117 }
+      .power { fill: #9887ef; fill-opacity: 0.25 } .powerline { stroke: #9887ef }
+      .limit { stroke: #9da7b3 }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="879" height="343" rx="8" class="card"/>
+  <rect x="20" y="16" width="174" height="312" rx="6" class="group"/>
+  <text x="107" y="39" font-size="14" class="m b mid">input</text>
+  <rect x="32" y="52" width="150" height="48" rx="4" class="node"/>
+  <text x="107" y="72" font-size="14" class="t b mid">20 tours</text>
+  <text x="107" y="90" font-size="14" class="t mid">routes.csv</text>
+  <path d="M182,76 L207,76 Q214,76 214,83 L214,174" class="line"/>
+  <rect x="32" y="118" width="150" height="66" rx="4" class="node"/>
+  <text x="107" y="138" font-size="14" class="t b mid">3 truck types</text>
+  <text x="107" y="156" font-size="14" class="t mid">electric_trucks.csv</text>
+  <text x="107" y="174" font-size="14" class="t mid">diesel_trucks.csv</text>
+  <path d="M182,151 L207,151 Q214,151 214,158 L214,174" class="line"/>
+  <rect x="32" y="202" width="150" height="48" rx="4" class="node"/>
+  <text x="107" y="222" font-size="14" class="t b mid">3 charger types</text>
+  <text x="107" y="240" font-size="14" class="t mid">chargers.csv</text>
+  <path d="M182,226 L207,226 Q214,226 214,219 L214,174" class="line"/>
+  <rect x="32" y="268" width="150" height="48" rx="4" class="node"/>
+  <text x="107" y="288" font-size="14" class="t b mid">prices, grid,</text>
+  <text x="107" y="306" font-size="14" class="t mid">storage, solar</text>
+  <path d="M182,292 L207,292 Q214,292 214,285 L214,174" class="line"/>
+  <rect x="236" y="98" width="438" height="134" rx="6" class="group"/>
+  <text x="455" y="121" font-size="14" class="m b mid">optimize.py</text>
+  <path d="M214,174 L241,174" class="line"/>
+  <path d="M248,174 L239,169.5 L239,178.5 Z" class="head"/>
+  <rect x="248" y="141" width="128" height="66" rx="4" class="node"/>
+  <text x="312" y="161" font-size="14" class="t b mid">preprocessing</text>
+  <text x="312" y="179" font-size="14" class="t mid">energy per tour,</text>
+  <text x="312" y="197" font-size="14" class="t mid">feasible pairs</text>
+  <path d="M376,174 L393,174" class="line"/>
+  <path d="M400,174 L391,169.5 L391,178.5 Z" class="head"/>
+  <rect x="400" y="141" width="132" height="66" rx="4" class="node"/>
+  <text x="466" y="161" font-size="14" class="t b mid">MILP</text>
+  <text x="466" y="179" font-size="14" class="t mid">61,279 variables,</text>
+  <text x="466" y="197" font-size="14" class="t mid">96 steps</text>
+  <path d="M532,174 L549,174" class="line"/>
+  <path d="M556,174 L547,169.5 L547,178.5 Z" class="head"/>
+  <rect x="556" y="141" width="106" height="66" rx="4" class="node"/>
+  <text x="609" y="161" font-size="14" class="t b mid">Gurobi</text>
+  <text x="609" y="179" font-size="14" class="t mid">branch and</text>
+  <text x="609" y="197" font-size="14" class="t mid">cut</text>
+  <rect x="708" y="74" width="152" height="184" rx="6" class="group"/>
+  <text x="784" y="97" font-size="14" class="m b mid">results</text>
+  <rect x="720" y="110" width="128" height="52" rx="4" class="node"/>
+  <text x="784" y="132" font-size="14" class="t b mid">csv_exports</text>
+  <text x="784" y="150" font-size="14" class="t mid">tables (CSV)</text>
+  <rect x="720" y="188" width="128" height="52" rx="4" class="node"/>
+  <text x="784" y="210" font-size="14" class="t b mid">dashboards</text>
+  <text x="784" y="228" font-size="14" class="t mid">charts (PNG)</text>
+  <path d="M662,174 L684,174 Q691,174 691,167 L691,143 Q691,136 698,136 L713,136" class="line"/>
+  <path d="M720,136 L711,131.5 L711,140.5 Z" class="head"/>
+  <path d="M662,174 L684,174 Q691,174 691,181 L691,207 Q691,214 698,214 L713,214" class="line"/>
+  <path d="M720,214 L711,209.5 L711,218.5 Z" class="head"/>
+</svg>

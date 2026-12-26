@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="494" viewBox="0 0 880 494"
+     role="img" aria-labelledby="title desc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="title">Battery level and charging power of electric truck 1</title>
+  <desc id="desc">The battery is charged at night to 296 kWh. The day tour t-4 takes 262.5 kWh for 250 km. Back at the depot, the truck charges from 33 to 189 kWh in 90 minutes. The evening tour h3 takes 189 kWh for 180 km.</desc>
+  <style>
+    .card { fill: #ffffff; stroke: #d0d7de }
+    .t { fill: #1f2328 } .m { fill: #57606a } .on { fill: #ffffff } .ink { fill: #1f2328 }
+    .b { font-weight: 600 } .end { text-anchor: end } .mid { text-anchor: middle }
+    .node { fill: #eeecff; stroke: #9370db; stroke-width: 1.2 }
+    .group { fill: #ffffe6; stroke: #bfaee6 }
+    .line { fill: none; stroke: #4b4660; stroke-width: 1.5; stroke-linejoin: round }
+    .head { fill: #4b4660 }
+    .grid { stroke: #e3e7ec } .axis { stroke: #afb8c1 }
+    .c1 { fill: #007d63 } .c2 { fill: #3b7ddd } .c3 { fill: #f2a600 }
+    .tour { fill: #007d63; fill-opacity: 0.09 } .battery { fill: none; stroke: #007d63; stroke-width: 2.5; stroke-linejoin: round }
+    .dot { fill: #007d63; stroke: #ffffff; stroke-width: 2 }
+    .power { fill: #6a4ce2; fill-opacity: 0.2 } .powerline { fill: none; stroke: #6a4ce2; stroke-width: 2 }
+    .limit { stroke: #57606a; stroke-width: 1.5; stroke-dasharray: 6 4 }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #0d1117; stroke: #30363d }
+      .t { fill: #e6edf3 } .m { fill: #9da7b3 }
+      .node { fill: #2b2550; stroke: #a48bea }
+      .group { fill: #1f1e14; stroke: #6d5f9e }
+      .line { stroke: #bdb5d8 } .head { fill: #bdb5d8 }
+      .grid { stroke: #21262d } .axis { stroke: #484f58 }
+      .c1 { fill: #17a383 } .c2 { fill: #5a9cf5 } .c3 { fill: #d28e05 } .on { fill: #0d1117 }
+      .tour { fill: #17a383; fill-opacity: 0.16 } .battery { stroke: #17a383 }
+      .dot { fill: #17a383; stroke: #0d1117 }
+      .power { fill: #9887ef; fill-opacity: 0.25 } .powerline { stroke: #9887ef }
+      .limit { stroke: #9da7b3 }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="879" height="493" rx="8" class="card"/>
+  <text x="24" y="34" font-size="18" class="t b">Battery level and charging power of electric truck 1</text>
+  <text x="24" y="57" font-size="14" class="m">Scenario 5, day tour t-4 and evening tour h3</text>
+  <text x="24" y="92" font-size="14" class="t b">Battery level in kWh</text>
+  <rect x="304" y="108" width="336" height="210" class="tour"/>
+  <rect x="304" y="362" width="336" height="80" class="tour"/>
+  <rect x="688" y="108" width="128" height="210" class="tour"/>
+  <rect x="688" y="362" width="128" height="80" class="tour"/>
+  <path d="M88,108V318M88,362V442" class="grid"/>
+  <text x="88" y="462" font-size="13" class="m mid">00:00</text>
+  <path d="M184,108V318M184,362V442" class="grid"/>
+  <text x="184" y="462" font-size="13" class="m mid">03:00</text>
+  <path d="M280,108V318M280,362V442" class="grid"/>
+  <text x="280" y="462" font-size="13" class="m mid">06:00</text>
+  <path d="M376,108V318M376,362V442" class="grid"/>
+  <text x="376" y="462" font-size="13" class="m mid">09:00</text>
+  <path d="M472,108V318M472,362V442" class="grid"/>
+  <text x="472" y="462" font-size="13" class="m mid">12:00</text>
+  <path d="M568,108V318M568,362V442" class="grid"/>
+  <text x="568" y="462" font-size="13" class="m mid">15:00</text>
+  <path d="M664,108V318M664,362V442" class="grid"/>
+  <text x="664" y="462" font-size="13" class="m mid">18:00</text>
+  <path d="M760,108V318M760,362V442" class="grid"/>
+  <text x="760" y="462" font-size="13" class="m mid">21:00</text>
+  <path d="M856,108V318M856,362V442" class="grid"/>
+  <text x="856" y="462" font-size="13" class="m mid">24:00</text>
+  <text x="472" y="482" font-size="13" class="m mid">Time of day</text>
+  <path d="M88,318.0H856" class="axis"/>
+  <text x="80" y="322.5" font-size="13" class="m end">0</text>
+  <path d="M88,271.3H856" class="grid"/>
+  <text x="80" y="275.833" font-size="13" class="m end">100</text>
+  <path d="M88,224.7H856" class="grid"/>
+  <text x="80" y="229.167" font-size="13" class="m end">200</text>
+  <path d="M88,178.0H856" class="grid"/>
+  <text x="80" y="182.5" font-size="13" class="m end">300</text>
+  <path d="M88,131.3H856" class="grid"/>
+  <text x="80" y="135.833" font-size="13" class="m end">400</text>
+  <path d="M88,124.8H856" class="limit"/>
+  <text x="94" y="141.8" font-size="13" class="m">battery capacity 414 kWh</text>
+  <text x="472" y="146" font-size="14" class="t b mid">Day tour t-4</text>
+  <text x="472" y="164" font-size="13" class="m mid">06:45–17:15</text>
+  <text x="472" y="182" font-size="13" class="m mid">250 km, 262.5 kWh</text>
+  <text x="752" y="146" font-size="14" class="t b mid">Evening tour h3</text>
+  <text x="752" y="164" font-size="13" class="m mid">18:45–22:45</text>
+  <text x="752" y="182" font-size="13" class="m mid">180 km, 189 kWh</text>
+  <path d="M88.0,294.7 L96.0,288.8 L104.0,283.0 L112.0,277.2 L120.0,271.3 L128.0,271.3 L136.0,265.5 L144.0,259.7 L152.0,253.8 L160.0,253.8 L168.0,248.0 L176.0,242.2 L184.0,241.8 L192.0,236.0 L200.0,230.1 L208.0,224.3 L216.0,224.3 L224.0,218.5 L232.0,218.5 L240.0,218.5 L248.0,218.5 L256.0,218.5 L264.0,218.5 L272.0,212.6 L280.0,206.8 L288.0,201.0 L296.0,201.0 L304.0,180.1 L312.0,183.0 L320.0,185.9 L328.0,188.8 L336.0,191.7 L344.0,194.7 L352.0,197.6 L360.0,200.5 L368.0,203.4 L376.0,206.3 L384.0,209.2 L392.0,212.2 L400.0,215.1 L408.0,218.0 L416.0,220.9 L424.0,223.8 L432.0,226.7 L440.0,229.7 L448.0,232.6 L456.0,235.5 L464.0,238.4 L472.0,241.3 L480.0,244.2 L488.0,247.2 L496.0,250.1 L504.0,253.0 L512.0,255.9 L520.0,258.8 L528.0,261.7 L536.0,264.7 L544.0,267.6 L552.0,270.5 L560.0,273.4 L568.0,276.3 L576.0,279.2 L584.0,282.2 L592.0,285.1 L600.0,288.0 L608.0,290.9 L616.0,293.8 L624.0,296.7 L632.0,299.7 L640.0,302.6 L648.0,292.5 L656.0,292.5 L664.0,292.5 L672.0,271.6 L680.0,250.7 L688.0,229.8 L696.0,235.3 L704.0,240.8 L712.0,246.3 L720.0,251.8 L728.0,257.4 L736.0,262.9 L744.0,268.4 L752.0,273.9 L760.0,279.4 L768.0,284.9 L776.0,290.4 L784.0,295.9 L792.0,301.5 L800.0,307.0 L808.0,312.5 L816.0,318.0 L824.0,312.2 L832.0,306.3 L840.0,306.3 L848.0,300.5 L856.0,294.7" class="battery"/>
+  <circle cx="304" cy="180.1" r="5" class="dot"/>
+  <text x="296" y="170.081" font-size="14" class="t b end">296 kWh</text>
+  <circle cx="640" cy="302.6" r="5" class="dot"/>
+  <text x="628" y="311.581" font-size="14" class="t b end">33 kWh</text>
+  <circle cx="688" cy="229.8" r="5" class="dot"/>
+  <text x="680" y="219.8" font-size="14" class="t b end">189 kWh</text>
+  <circle cx="816" cy="318.0" r="5" class="dot"/>
+  <text x="816" y="335" font-size="14" class="t b mid">0 kWh</text>
+  <text x="24" y="348" font-size="14" class="t b">Charging power in kW</text>
+  <path d="M88,442.0H856" class="axis"/>
+  <text x="80" y="446.5" font-size="13" class="m end">0</text>
+  <path d="M88,402.0H856" class="grid"/>
+  <text x="80" y="406.5" font-size="13" class="m end">100</text>
+  <path d="M88,362.0H856" class="grid"/>
+  <text x="80" y="366.5" font-size="13" class="m end">200</text>
+  <path d="M88,442 V422.0 V422.0 H96 V422.0 H104 V422.0 H112 V422.0 H120 V442 Z M128,442 V422.0 V422.0 H136 V422.0 H144 V422.0 H152 V442 Z M160,442 V422.0 V422.0 H168 V422.0 H176 V440.7 H184 V422.0 H192 V422.0 H200 V422.0 H208 V442 Z M216,442 V422.0 V422.0 H224 V442 Z M264,442 V422.0 V422.0 H272 V422.0 H280 V422.0 H288 V442 Z M296,442 V370.4 V370.4 H304 V442 Z M640,442 V407.3 V407.3 H648 V442 Z M664,442 V370.4 V370.4 H672 V370.4 H680 V370.4 H688 V442 Z M816,442 V422.0 V422.0 H824 V422.0 H832 V442 Z M840,442 V422.0 V422.0 H848 V422.0 H856 V442 Z" class="power"/>
+  <path d="M88,442 V422.0 V422.0 H96 V422.0 H104 V422.0 H112 V422.0 H120 V442 M128,442 V422.0 V422.0 H136 V422.0 H144 V422.0 H152 V442 M160,442 V422.0 V422.0 H168 V422.0 H176 V440.7 H184 V422.0 H192 V422.0 H200 V422.0 H208 V442 M216,442 V422.0 V422.0 H224 V442 M264,442 V422.0 V422.0 H272 V422.0 H280 V422.0 H288 V442 M296,442 V370.4 V370.4 H304 V442 M640,442 V407.3 V407.3 H648 V442 M664,442 V370.4 V370.4 H672 V370.4 H680 V370.4 H688 V442 M816,442 V422.0 V422.0 H824 V422.0 H832 V442 M840,442 V422.0 V422.0 H848 V422.0 H856 V442" class="powerline" stroke-linejoin="round"/>
+</svg>

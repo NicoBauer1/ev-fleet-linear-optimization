@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="336" viewBox="0 0 880 336"
+     role="img" aria-labelledby="title desc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="title">The 15 groups of constraints</title>
+  <desc id="desc">Trucks and tours: C1 tour assignment, C2 chaining, C3 fleet size, C5 electric chains, C6 tours of a chain. Charging at the depot: C4 charging infrastructure, C7 presence, C8 state of charge, C9 chargers and spots, C10 night rule, C11 power sharing. Energy: C12 grid load, C13 grid connection, C14 battery storage, C15 solar plant.</desc>
+  <style>
+    .card { fill: #ffffff; stroke: #d0d7de }
+    .t { fill: #1f2328 } .m { fill: #57606a } .on { fill: #ffffff } .ink { fill: #1f2328 }
+    .b { font-weight: 600 } .end { text-anchor: end } .mid { text-anchor: middle }
+    .node { fill: #eeecff; stroke: #9370db; stroke-width: 1.2 }
+    .group { fill: #ffffe6; stroke: #bfaee6 }
+    .line { fill: none; stroke: #4b4660; stroke-width: 1.5; stroke-linejoin: round }
+    .head { fill: #4b4660 }
+    .grid { stroke: #e3e7ec } .axis { stroke: #afb8c1 }
+    .c1 { fill: #007d63 } .c2 { fill: #3b7ddd } .c3 { fill: #f2a600 }
+    .tour { fill: #007d63; fill-opacity: 0.09 } .battery { fill: none; stroke: #007d63; stroke-width: 2.5; stroke-linejoin: round }
+    .dot { fill: #007d63; stroke: #ffffff; stroke-width: 2 }
+    .power { fill: #6a4ce2; fill-opacity: 0.2 } .powerline { fill: none; stroke: #6a4ce2; stroke-width: 2 }
+    .limit { stroke: #57606a; stroke-width: 1.5; stroke-dasharray: 6 4 }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #0d1117; stroke: #30363d }
+      .t { fill: #e6edf3 } .m { fill: #9da7b3 }
+      .node { fill: #2b2550; stroke: #a48bea }
+      .group { fill: #1f1e14; stroke: #6d5f9e }
+      .line { stroke: #bdb5d8 } .head { fill: #bdb5d8 }
+      .grid { stroke: #21262d } .axis { stroke: #484f58 }
+      .c1 { fill: #17a383 } .c2 { fill: #5a9cf5 } .c3 { fill: #d28e05 } .on { fill: #0d1117 }
+      .tour { fill: #17a383; fill-opacity: 0.16 } .battery { stroke: #17a383 }
+      .dot { fill: #17a383; stroke: #0d1117 }
+      .power { fill: #9887ef; fill-opacity: 0.25 } .powerline { stroke: #9887ef }
+      .limit { stroke: #9da7b3 }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="879" height="335" rx="8" class="card"/>
+  <rect x="20" y="16" width="248" height="304" rx="6" class="group"/>
+  <text x="144" y="39" font-size="14" class="m b mid">trucks and tours</text>
+  <rect x="34" y="52" width="220" height="33" rx="4" class="node"/>
+  <text x="46" y="74" font-size="14" class="t b">C1</text>
+  <text x="79" y="74" font-size="14" class="t">tour assignment</text>
+  <rect x="34" y="95" width="220" height="33" rx="4" class="node"/>
+  <text x="46" y="117" font-size="14" class="t b">C2</text>
+  <text x="79" y="117" font-size="14" class="t">chaining</text>
+  <rect x="34" y="138" width="220" height="33" rx="4" class="node"/>
+  <text x="46" y="160" font-size="14" class="t b">C3</text>
+  <text x="79" y="160" font-size="14" class="t">fleet size</text>
+  <rect x="34" y="181" width="220" height="33" rx="4" class="node"/>
+  <text x="46" y="203" font-size="14" class="t b">C5</text>
+  <text x="79" y="203" font-size="14" class="t">electric chains</text>
+  <rect x="34" y="224" width="220" height="33" rx="4" class="node"/>
+  <text x="46" y="246" font-size="14" class="t b">C6</text>
+  <text x="79" y="246" font-size="14" class="t">tours of a chain</text>
+  <rect x="316" y="16" width="248" height="304" rx="6" class="group"/>
+  <text x="440" y="39" font-size="14" class="m b mid">charging at the depot</text>
+  <rect x="330" y="52" width="220" height="33" rx="4" class="node"/>
+  <text x="342" y="74" font-size="14" class="t b">C4</text>
+  <text x="375" y="74" font-size="14" class="t">charging infrastructure</text>
+  <rect x="330" y="95" width="220" height="33" rx="4" class="node"/>
+  <text x="342" y="117" font-size="14" class="t b">C7</text>
+  <text x="375" y="117" font-size="14" class="t">presence at the depot</text>
+  <rect x="330" y="138" width="220" height="33" rx="4" class="node"/>
+  <text x="342" y="160" font-size="14" class="t b">C8</text>
+  <text x="375" y="160" font-size="14" class="t">state of charge</text>
+  <rect x="330" y="181" width="220" height="33" rx="4" class="node"/>
+  <text x="342" y="203" font-size="14" class="t b">C9</text>
+  <text x="375" y="203" font-size="14" class="t">chargers and spots</text>
+  <rect x="330" y="224" width="220" height="33" rx="4" class="node"/>
+  <text x="342" y="246" font-size="14" class="t b">C10</text>
+  <text x="375" y="246" font-size="14" class="t">night rule</text>
+  <rect x="330" y="267" width="220" height="33" rx="4" class="node"/>
+  <text x="342" y="289" font-size="14" class="t b">C11</text>
+  <text x="375" y="289" font-size="14" class="t">power sharing</text>
+  <path d="M268,168 L309,168" class="line"/>
+  <path d="M316,168 L307,163.5 L307,172.5 Z" class="head"/>
+  <rect x="612" y="16" width="248" height="304" rx="6" class="group"/>
+  <text x="736" y="39" font-size="14" class="m b mid">energy</text>
+  <rect x="626" y="52" width="220" height="33" rx="4" class="node"/>
+  <text x="638" y="74" font-size="14" class="t b">C12</text>
+  <text x="671" y="74" font-size="14" class="t">grid load</text>
+  <rect x="626" y="95" width="220" height="33" rx="4" class="node"/>
+  <text x="638" y="117" font-size="14" class="t b">C13</text>
+  <text x="671" y="117" font-size="14" class="t">grid connection</text>
+  <rect x="626" y="138" width="220" height="33" rx="4" class="node"/>
+  <text x="638" y="160" font-size="14" class="t b">C14</text>
+  <text x="671" y="160" font-size="14" class="t">battery storage</text>
+  <rect x="626" y="181" width="220" height="33" rx="4" class="node"/>
+  <text x="638" y="203" font-size="14" class="t b">C15</text>
+  <text x="671" y="203" font-size="14" class="t">solar plant (scenario 4)</text>
+  <path d="M564,168 L605,168" class="line"/>
+  <path d="M612,168 L603,163.5 L603,172.5 Z" class="head"/>
+</svg>

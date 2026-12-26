@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="424" viewBox="0 0 880 424"
+     role="img" aria-labelledby="title desc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="title">Savings per year vs. 14 diesel trucks</title>
+  <desc id="desc">1  Base model and 5  Integrated version: €71,386, 7.4%; 2  Charging comfort, CO₂: €71,386, 7.4%; 3  Day/night tariff: €96,583, 10.0%; 4  Solar power: €121,694, 12.5%.</desc>
+  <style>
+    .card { fill: #ffffff; stroke: #d0d7de }
+    .t { fill: #1f2328 } .m { fill: #57606a } .on { fill: #ffffff } .ink { fill: #1f2328 }
+    .b { font-weight: 600 } .end { text-anchor: end } .mid { text-anchor: middle }
+    .node { fill: #eeecff; stroke: #9370db; stroke-width: 1.2 }
+    .group { fill: #ffffe6; stroke: #bfaee6 }
+    .line { fill: none; stroke: #4b4660; stroke-width: 1.5; stroke-linejoin: round }
+    .head { fill: #4b4660 }
+    .grid { stroke: #e3e7ec } .axis { stroke: #afb8c1 }
+    .c1 { fill: #007d63 } .c2 { fill: #3b7ddd } .c3 { fill: #f2a600 }
+    .tour { fill: #007d63; fill-opacity: 0.09 } .battery { fill: none; stroke: #007d63; stroke-width: 2.5; stroke-linejoin: round }
+    .dot { fill: #007d63; stroke: #ffffff; stroke-width: 2 }
+    .power { fill: #6a4ce2; fill-opacity: 0.2 } .powerline { fill: none; stroke: #6a4ce2; stroke-width: 2 }
+    .limit { stroke: #57606a; stroke-width: 1.5; stroke-dasharray: 6 4 }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #0d1117; stroke: #30363d }
+      .t { fill: #e6edf3 } .m { fill: #9da7b3 }
+      .node { fill: #2b2550; stroke: #a48bea }
+      .group { fill: #1f1e14; stroke: #6d5f9e }
+      .line { stroke: #bdb5d8 } .head { fill: #bdb5d8 }
+      .grid { stroke: #21262d } .axis { stroke: #484f58 }
+      .c1 { fill: #17a383 } .c2 { fill: #5a9cf5 } .c3 { fill: #d28e05 } .on { fill: #0d1117 }
+      .tour { fill: #17a383; fill-opacity: 0.16 } .battery { stroke: #17a383 }
+      .dot { fill: #17a383; stroke: #0d1117 }
+      .power { fill: #9887ef; fill-opacity: 0.25 } .powerline { stroke: #9887ef }
+      .limit { stroke: #9da7b3 }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="879" height="423" rx="8" class="card"/>
+  <text x="24" y="34" font-size="18" class="t b">Savings per year vs. 14 diesel trucks</text>
+  <text x="24" y="57" font-size="14" class="m">Reference: 14 diesel trucks, €970,160 per year</text>
+  <rect x="24" y="76" width="13" height="13" rx="2" class="c1"/>
+  <text x="44" y="87" font-size="14" class="m">electric trucks</text>
+  <rect x="166" y="76" width="13" height="13" rx="2" class="c2"/>
+  <text x="186" y="87" font-size="14" class="m">night rate</text>
+  <rect x="274" y="76" width="13" height="13" rx="2" class="c3"/>
+  <text x="294" y="87" font-size="14" class="m">solar plant</text>
+  <path d="M320,106V380" class="axis"/>
+  <text x="320" y="399" font-size="13" class="m mid">€0</text>
+  <path d="M400,106V380" class="grid"/>
+  <text x="400" y="399" font-size="13" class="m mid">€25,000</text>
+  <path d="M480,106V380" class="grid"/>
+  <text x="480" y="399" font-size="13" class="m mid">€50,000</text>
+  <path d="M560,106V380" class="grid"/>
+  <text x="560" y="399" font-size="13" class="m mid">€75,000</text>
+  <path d="M640,106V380" class="grid"/>
+  <text x="640" y="399" font-size="13" class="m mid">€100,000</text>
+  <path d="M720,106V380" class="grid"/>
+  <text x="720" y="399" font-size="13" class="m mid">€125,000</text>
+  <text x="24" y="129" font-size="14.5" class="t b">1  Base model</text>
+  <text x="24" y="148" font-size="13" class="m">constant electricity price</text>
+  <text x="24" y="183" font-size="14.5" class="t b">5  Integrated version</text>
+  <text x="24" y="202" font-size="13" class="m">scenarios 1 and 2 in one script</text>
+  <path d="M320.0,147 H544.4 q4,0 4,4 v20 q0,4 -4,4 H320.0 Z" class="c1"/>
+  <text x="558.436" y="166" font-size="14" class="t b">€71,386</text>
+  <text x="617.894" y="166" font-size="14" class="m">7.4%</text>
+  <text x="24" y="237" font-size="14.5" class="t b">2  Charging comfort, CO₂</text>
+  <text x="24" y="256" font-size="13" class="m">no spot switches, CO₂ calculation</text>
+  <path d="M320.0,228 H544.4 q4,0 4,4 v20 q0,4 -4,4 H320.0 Z" class="c1"/>
+  <text x="558.436" y="247" font-size="14" class="t b">€71,386</text>
+  <text x="617.894" y="247" font-size="14" class="m">7.4%</text>
+  <text x="24" y="291" font-size="14.5" class="t b">3  Day/night tariff</text>
+  <text x="24" y="310" font-size="13" class="m">€0.18/kWh from 22:00 to 06:00</text>
+  <path d="M320.0,282 H547.4 v28 H320.0 Z" class="c1"/>
+  <text x="434.218" y="301" font-size="13" class="on b mid">€71,386</text>
+  <path d="M549.4,282 H625.1 q4,0 4,4 v20 q0,4 -4,4 H549.4 Z" class="c2"/>
+  <text x="588.75" y="301" font-size="13" class="on b mid">€25,196</text>
+  <text x="639.064" y="301" font-size="14" class="t b">€96,583</text>
+  <text x="701.166" y="301" font-size="14" class="m">10.0%</text>
+  <text x="24" y="345" font-size="14.5" class="t b">4  Solar power</text>
+  <text x="24" y="364" font-size="13" class="m">solar plant with 500 kWp</text>
+  <path d="M320.0,336 H547.4 v28 H320.0 Z" class="c1"/>
+  <text x="434.218" y="355" font-size="13" class="on b mid">€71,386</text>
+  <path d="M549.4,336 H628.1 v28 H549.4 Z" class="c2"/>
+  <text x="588.75" y="355" font-size="13" class="on b mid">€25,196</text>
+  <path d="M630.1,336 H705.4 q4,0 4,4 v20 q0,4 -4,4 H630.1 Z" class="c3"/>
+  <text x="669.242" y="355" font-size="13" class="ink b mid">€25,111</text>
+  <text x="719.42" y="355" font-size="14" class="t b">€121,694</text>
+  <text x="785.611" y="355" font-size="14" class="m">12.5%</text>
+</svg>

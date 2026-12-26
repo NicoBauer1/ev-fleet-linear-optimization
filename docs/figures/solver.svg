@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="256" viewBox="0 0 880 256"
+     role="img" aria-labelledby="title desc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="title">Solution process</title>
+  <desc id="desc">Gurobi solves the LP relaxation and applies branch and cut. The lower bound and the best solution are compared until the MIP gap is 4 percent or less.</desc>
+  <style>
+    .card { fill: #ffffff; stroke: #d0d7de }
+    .t { fill: #1f2328 } .m { fill: #57606a } .on { fill: #ffffff } .ink { fill: #1f2328 }
+    .b { font-weight: 600 } .end { text-anchor: end } .mid { text-anchor: middle }
+    .node { fill: #eeecff; stroke: #9370db; stroke-width: 1.2 }
+    .group { fill: #ffffe6; stroke: #bfaee6 }
+    .line { fill: none; stroke: #4b4660; stroke-width: 1.5; stroke-linejoin: round }
+    .head { fill: #4b4660 }
+    .grid { stroke: #e3e7ec } .axis { stroke: #afb8c1 }
+    .c1 { fill: #007d63 } .c2 { fill: #3b7ddd } .c3 { fill: #f2a600 }
+    .tour { fill: #007d63; fill-opacity: 0.09 } .battery { fill: none; stroke: #007d63; stroke-width: 2.5; stroke-linejoin: round }
+    .dot { fill: #007d63; stroke: #ffffff; stroke-width: 2 }
+    .power { fill: #6a4ce2; fill-opacity: 0.2 } .powerline { fill: none; stroke: #6a4ce2; stroke-width: 2 }
+    .limit { stroke: #57606a; stroke-width: 1.5; stroke-dasharray: 6 4 }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #0d1117; stroke: #30363d }
+      .t { fill: #e6edf3 } .m { fill: #9da7b3 }
+      .node { fill: #2b2550; stroke: #a48bea }
+      .group { fill: #1f1e14; stroke: #6d5f9e }
+      .line { stroke: #bdb5d8 } .head { fill: #bdb5d8 }
+      .grid { stroke: #21262d } .axis { stroke: #484f58 }
+      .c1 { fill: #17a383 } .c2 { fill: #5a9cf5 } .c3 { fill: #d28e05 } .on { fill: #0d1117 }
+      .tour { fill: #17a383; fill-opacity: 0.16 } .battery { stroke: #17a383 }
+      .dot { fill: #17a383; stroke: #0d1117 }
+      .power { fill: #9887ef; fill-opacity: 0.25 } .powerline { stroke: #9887ef }
+      .limit { stroke: #9da7b3 }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="879" height="255" rx="8" class="card"/>
+  <rect x="20" y="20" width="152" height="66" rx="4" class="node"/>
+  <text x="96" y="40" font-size="14" class="t b mid">MILP</text>
+  <text x="96" y="58" font-size="14" class="t mid">61,279 variables,</text>
+  <text x="96" y="76" font-size="14" class="t mid">179,118 constraints</text>
+  <rect x="20" y="136" width="152" height="66" rx="4" class="node"/>
+  <text x="96" y="156" font-size="14" class="t b mid">LP relaxation</text>
+  <text x="96" y="174" font-size="14" class="t mid">without integer</text>
+  <text x="96" y="192" font-size="14" class="t mid">constraints</text>
+  <path d="M96,86 L96,129" class="line"/>
+  <path d="M96,136 L91.5,127 L100.5,127 Z" class="head"/>
+  <path d="M172,169 L183,169 Q190,169 190,162 L190,118 Q190,111 197,111 L205,111" class="line"/>
+  <path d="M212,111 L203,106.5 L203,115.5 Z" class="head"/>
+  <rect x="212" y="78" width="146" height="66" rx="4" class="node"/>
+  <text x="285" y="98" font-size="14" class="t b mid">branch and cut</text>
+  <text x="285" y="116" font-size="14" class="t mid">branching and</text>
+  <text x="285" y="134" font-size="14" class="t mid">cutting planes</text>
+  <path d="M358,111 L371,111 Q378,111 378,104 L378,60 Q378,53 385,53 L393,53" class="line"/>
+  <path d="M400,53 L391,48.5 L391,57.5 Z" class="head"/>
+  <path d="M358,111 L371,111 Q378,111 378,118 L378,162 Q378,169 385,169 L393,169" class="line"/>
+  <path d="M400,169 L391,164.5 L391,173.5 Z" class="head"/>
+  <rect x="400" y="28" width="142" height="50" rx="4" class="node"/>
+  <text x="471" y="49" font-size="14" class="t b mid">lower bound</text>
+  <text x="471" y="67" font-size="14" class="t mid">best bound</text>
+  <rect x="400" y="144" width="142" height="50" rx="4" class="node"/>
+  <text x="471" y="165" font-size="14" class="t b mid">upper bound</text>
+  <text x="471" y="183" font-size="14" class="t mid">best solution</text>
+  <path d="M542,53 L551,53 Q558,53 558,60 L558,104 Q558,111 565,111 L567,111" class="line"/>
+  <path d="M574,111 L565,106.5 L565,115.5 Z" class="head"/>
+  <path d="M542,169 L551,169 Q558,169 558,162 L558,111" class="line"/>
+  <path d="M574,111 L636,57 L698,111 L636,165 Z" class="node" stroke-linejoin="round"/>
+  <text x="636" y="107" font-size="14" class="t b mid">MIP gap</text>
+  <text x="636" y="125" font-size="14" class="t mid">≤ 4%?</text>
+  <path d="M698,111 L739,111" class="line"/>
+  <path d="M746,111 L737,106.5 L737,115.5 Z" class="head"/>
+  <text x="720" y="102" font-size="14" class="m mid">yes</text>
+  <rect x="746" y="86" width="114" height="50" rx="4" class="node"/>
+  <text x="803" y="107" font-size="14" class="t b mid">solution</text>
+  <text x="803" y="125" font-size="14" class="t mid">within the gap</text>
+  <path d="M636,165 L636,219 Q636,226 629,226 L292,226 Q285,226 285,219 L285,151" class="line"/>
+  <path d="M285,144 L289.5,153 L280.5,153 Z" class="head"/>
+  <text x="600" y="219" font-size="14" class="m mid">no</text>
+</svg>

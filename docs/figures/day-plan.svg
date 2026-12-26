@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="620" viewBox="0 0 880 620"
+     role="img" aria-labelledby="title desc"
+     font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="title">Daily schedule: 20 tours, 14 trucks</title>
+  <desc id="desc">
+    Six electric trucks drive a day tour and an evening tour each, eight diesel trucks drive one day tour
+    each. The grid import is 179 kW from 00:00 to 09:00, from 15:30 to 18:45 and from 21:30 to 24:00,
+    otherwise zero.
+  </desc>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      rect[fill="#ffffff"] { fill: #0d1117; stroke: #30363d }
+      [fill="#1f2328"] { fill: #e6edf3 } [fill="#57606a"] { fill: #9da7b3 }
+      [fill="#eef2f7"] { fill: #1b2330 } [stroke="#afb8c1"] { stroke: #484f58 }
+      [stroke="#e3e7ec"] { stroke: #21262d } [stroke="#57606a"] { stroke: #9da7b3 }
+      [fill="#6a4ce2"] { fill: #9887ef } [stroke="#6a4ce2"] { stroke: #9887ef }
+      g[stroke="#ffffff"] { stroke: #0d1117 }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="879" height="619" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="24" y="34" font-size="18" font-weight="600" fill="#1f2328">Daily schedule: 20 tours, 14 trucks</text>
+  <text x="24" y="56" font-size="14" fill="#57606a">Scenario 5, tours from departure to return</text>
+  <g font-size="14" fill="#57606a">
+    <rect x="24" y="74" width="13" height="13" rx="2" fill="#007d63"/>
+    <text x="44" y="85">electric truck (BET-414)</text>
+    <rect x="232" y="74" width="13" height="13" rx="2" fill="#b5530f"/>
+    <text x="252" y="85">diesel truck (Diesel-40t)</text>
+    <rect x="440" y="74" width="13" height="13" rx="2" fill="#eef2f7" stroke="#afb8c1"/>
+    <text x="460" y="85">18:00 to 06:00: no re-plugging of parked trucks</text>
+  </g>
+  <g fill="#eef2f7">
+    <rect x="88" y="106" width="192" height="324"/>
+    <rect x="664" y="106" width="192" height="324"/>
+    <rect x="88" y="474" width="192" height="90"/>
+    <rect x="664" y="474" width="192" height="90"/>
+  </g>
+  <path fill="none" stroke="#e3e7ec"
+        d="M88,106V430M88,474V564 M184,106V430M184,474V564 M280,106V430M280,474V564
+           M376,106V430M376,474V564 M472,106V430M472,474V564 M568,106V430M568,474V564
+           M664,106V430M664,474V564 M760,106V430M760,474V564 M856,106V430M856,474V564"/>
+  <g font-size="13" fill="#1f2328">
+    <text x="24" y="125">E-Truck 1</text>
+    <text x="24" y="147">E-Truck 2</text>
+    <text x="24" y="169">E-Truck 3</text>
+    <text x="24" y="191">E-Truck 4</text>
+    <text x="24" y="213">E-Truck 5</text>
+    <text x="24" y="235">E-Truck 6</text>
+    <text x="24" y="267">Diesel 1</text>
+    <text x="24" y="289">Diesel 2</text>
+    <text x="24" y="311">Diesel 3</text>
+    <text x="24" y="333">Diesel 4</text>
+    <text x="24" y="355">Diesel 5</text>
+    <text x="24" y="377">Diesel 6</text>
+    <text x="24" y="399">Diesel 7</text>
+    <text x="24" y="421">Diesel 8</text>
+  </g>
+  <g fill="#007d63">
+    <rect x="304" y="112" width="336" height="17" rx="3"/>
+    <rect x="688" y="112" width="128" height="17" rx="3"/>
+    <rect x="296" y="134" width="336" height="17" rx="3"/>
+    <rect x="656" y="134" width="120" height="17" rx="3"/>
+    <rect x="280" y="156" width="336" height="17" rx="3"/>
+    <rect x="664" y="156" width="144" height="17" rx="3"/>
+    <rect x="264" y="178" width="320" height="17" rx="3"/>
+    <rect x="680" y="178" width="128" height="17" rx="3"/>
+    <rect x="376" y="200" width="224" height="17" rx="3"/>
+    <rect x="616" y="200" width="192" height="17" rx="3"/>
+    <rect x="296" y="222" width="319" height="17" rx="3"/>
+    <rect x="617" y="222" width="167" height="17" rx="3"/>
+  </g>
+  <g fill="#b5530f">
+    <rect x="264" y="254" width="320" height="17" rx="3"/>
+    <rect x="264" y="276" width="320" height="17" rx="3"/>
+    <rect x="280" y="298" width="320" height="17" rx="3"/>
+    <rect x="280" y="320" width="320" height="17" rx="3"/>
+    <rect x="304" y="342" width="320" height="17" rx="3"/>
+    <rect x="312" y="364" width="320" height="17" rx="3"/>
+    <rect x="320" y="386" width="320" height="17" rx="3"/>
+    <rect x="344" y="408" width="320" height="17" rx="3"/>
+  </g>
+  <g font-size="13" fill="#ffffff">
+    <text x="312" y="125">t-4 · 250 km</text>
+    <text x="696" y="125">h3 · 180 km</text>
+    <text x="304" y="147">t-5 · 250 km</text>
+    <text x="664" y="147">r3 · 235 km</text>
+    <text x="288" y="169">t-6 · 250 km</text>
+    <text x="672" y="169">r1 · 285 km</text>
+    <text x="272" y="191">s-1 · 120 km</text>
+    <text x="688" y="191">h4 · 180 km</text>
+    <text x="384" y="213">s-3 · 120 km</text>
+    <text x="624" y="213">k1 · 275 km</text>
+    <text x="304" y="235">s-4 · 120 km</text>
+    <text x="625" y="235">r2 · 250 km</text>
+    <text x="272" y="267">w1 · 100 km</text>
+    <text x="272" y="289">w6 · 100 km</text>
+    <text x="288" y="311">s-2 · 120 km</text>
+    <text x="288" y="333">w4 · 100 km</text>
+    <text x="312" y="355">w3 · 100 km</text>
+    <text x="320" y="377">w5 · 100 km</text>
+    <text x="328" y="399">w7 · 100 km</text>
+    <text x="352" y="421">w2 · 100 km</text>
+  </g>
+  <text x="24" y="460" font-size="14" font-weight="600" fill="#1f2328">Grid import in kW</text>
+  <g fill="#6a4ce2" fill-opacity="0.2">
+    <rect x="88" y="531.8" width="288" height="32.2"/>
+    <rect x="584" y="531.8" width="104" height="32.2"/>
+    <rect x="776" y="531.8" width="80" height="32.2"/>
+  </g>
+  <path fill="none" stroke="#6a4ce2" stroke-width="2"
+        d="M88,531.8H376 M584,531.8H688 M776,531.8H856"/>
+  <path fill="none" stroke="#57606a" stroke-width="1.5" stroke-dasharray="6 4"
+        d="M88,474H856"/>
+  <path fill="none" stroke="#afb8c1"
+        d="M88,564H856"/>
+  <g font-size="13" fill="#57606a" text-anchor="end">
+    <text x="80" y="479">500</text>
+    <text x="80" y="536.8">179</text>
+    <text x="80" y="568">0</text>
+  </g>
+  <g font-size="13" fill="#57606a" text-anchor="middle"
+     stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">
+    <text x="472" y="494">grid connection 500 kW</text>
+    <text x="480" y="552">all six electric trucks on tour</text>
+  </g>
+  <g font-size="13" fill="#57606a" text-anchor="middle">
+    <text x="88" y="584">00:00</text>
+    <text x="184" y="584">03:00</text>
+    <text x="280" y="584">06:00</text>
+    <text x="376" y="584">09:00</text>
+    <text x="472" y="584">12:00</text>
+    <text x="568" y="584">15:00</text>
+    <text x="664" y="584">18:00</text>
+    <text x="760" y="584">21:00</text>
+    <text x="856" y="584">24:00</text>
+    <text x="472" y="604">Time of day</text>
+  </g>
+</svg>
