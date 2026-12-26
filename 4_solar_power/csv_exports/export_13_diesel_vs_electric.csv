@@ -1,0 +1,13 @@
+﻿Metric;Diesel_Only_Fleet;Optimized_Mixed_Fleet;Difference;Unit
+Number_of_Trucks_Total;20.00;14.00;6.00;units
+Number_of_E_Trucks;0.00;6.00;-6.00;units
+Number_of_Diesel_Trucks;20.00;8.00;12.00;units
+Fixed_Cost_Trucks;611120.00;568448.00;42672.00;EUR/year
+Variable_Cost;542375.60;115648.00;426727.60;EUR/year
+Infrastructure_Cost;0.00;19500.00;-19500.00;EUR/year
+Electricity_Demand_Charge_and_Base_Fee;0.00;27553.87;-27553.87;EUR/year
+Total_Cost;1153495.60;848466.00;305029.60;EUR/year
+CO2_Emissions_Total;597.43;424.33;173.10;t/year
+CO2_from_E_Trucks;0.00;270.27;-270.27;t/year
+CO2_from_Diesel_Trucks;597.43;154.06;443.37;t/year
+CO2_Reduction_Percent;0.00;28.97;0.00;%

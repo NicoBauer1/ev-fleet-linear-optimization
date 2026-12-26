@@ -1,0 +1,16 @@
+﻿Metric;Value;Unit
+PV capacity;500.00;kWp
+Estimated roof area;3500.00;m²
+Specific yield;950.00;kWh/kWp/year
+Generation per day;1826.92;kWh
+Generation per year;475000.00;kWh
+Self-consumption per day;525.54;kWh
+Self-consumption per year;136640.92;kWh
+Self-consumption rate;28.77;%
+Feed-in per day;1301.38;kWh
+Feed-in per year;338359.08;kWh
+Into storage per day;0.00;kWh
+PV cost (annuity + OPEX);30861.77;EUR/year
+Feed-in revenue;23685.14;EUR/year
+Savings from self-consumption;34160.23;EUR/year
+Net savings;26983.60;EUR/year

@@ -1,0 +1,7 @@
+﻿Scenario;Component;Energy_Source;Consumption_per_Day;Consumption_Unit;Consumption_per_Year;CO2_Factor;CO2_Factor_Unit;CO2_per_Day_kg;CO2_per_Year_kg;CO2_per_Year_t
+Diesel_Only_Fleet;Diesel_Consumption;Diesel;867.10;liters;225446.00;2.65;kg/liter;2297.82;597431.90;597.43
+Optimized_Mixed_Fleet;E_Truck_Electricity_Consumption;Electricity;2598.75;kWh;675675.00;0.40;kg/kWh;1039.50;270270.00;270.27
+Optimized_Mixed_Fleet;Diesel_Truck_Consumption;Diesel;223.60;liters;58136.00;2.65;kg/liter;592.54;154060.40;154.06
+Optimized_Mixed_Fleet;TOTAL;Mix;0.00;-;0.00;0.00;-;1632.04;424330.40;424.33
+Savings;CO2_Reduction;-;0.00;-;0.00;0.00;-;665.78;173101.50;173.10
+Savings;Reduction_Percent;-;0.00;-;0.00;0.00;-;0.00;0.00;28.97

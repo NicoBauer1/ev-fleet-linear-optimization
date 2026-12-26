@@ -1,0 +1,4 @@
+﻿Charger_Position;Charger_Type;Charger_Unit;Max_Power_kW;Spots;Spot_1_ID;Spot_2_ID;CAPEX_EUR_Year;OPEX_EUR_Year;Total_Cost_EUR_Year;Spot_1_Occupied_Intervals;Spot_1_Occupied_Hours;Spot_1_Utilization_Percent;Spot_1_Energy_kWh_Day;Spot_2_Occupied_Intervals;Spot_2_Occupied_Hours;Spot_2_Utilization_Percent;Spot_2_Energy_kWh_Day;Total_Energy_kWh_Day;Total_Energy_kWh_Year;Average_Utilization_Percent
+0;DC-50;1;50;0, 1;0;1;3000;1000;4000;3;0.75;3.12;35.04;33;8.25;34.38;391.06;426.10;110785.17;18.75
+1;DC-50;2;50;2, 3;2;3;3000;1000;4000;40;10.00;41.67;460.61;0;0.00;0.00;0.00;460.61;119758.89;20.83
+2;DC-200;1;200;4, 5;4;5;10000;1500;11500;39;9.75;40.62;642.69;45;11.25;46.88;1069.35;1712.04;445130.94;43.75
